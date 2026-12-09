@@ -22,7 +22,8 @@ const queryClient = new QueryClient({
 const SESSION_CODES = new Set(["SESSION_EXPIRED", "USER_DISABLED", "COMPANY_INACTIVE"]);
 setApiErrorListener((err) => {
   // Servidor dormido o reiniciándose: pantalla de carga hasta que vuelva y después se reintenta todo.
-  if ([502, 503, 504].includes(err.status) || err.code === "NETWORK_ERROR" || err.code === "BAD_GATEWAY") {
+  // Si la respuesta trae requestId vino de nuestra API (ej. MAIL_FAILED): es un error normal, no que esté dormida.
+  if (!err.requestId && ([502, 503, 504].includes(err.status) || err.code === "NETWORK_ERROR" || err.code === "BAD_GATEWAY")) {
     markApiAsleep();
     return;
   }

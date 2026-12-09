@@ -29,11 +29,19 @@ async function findValidByToken(token: string) {
 }
 
 async function send(app: FastifyInstance, email: string, token: string, inviterName: string) {
+  const inviteUrl = `${env.APP_URL}/invitacion/${token}`;
   try {
-    await sendMail(invitationMail(email, `${env.APP_URL}/invitacion/${token}`, inviterName), app.log);
+    await sendMail(invitationMail(email, inviteUrl, inviterName), app.log);
   } catch (err) {
     app.log.error({ err }, "invitation mail failed");
-    throw new HttpError(502, `La invitación quedó creada, pero no se pudo enviar el mail a ${email} (${(err as Error).message}). Probá con “Reenviar” en unos minutos.`, "MAIL_FAILED");
+    // Solo lo ve quien invita (superadmin o asesor): así puede mandarle el link por otro medio.
+    throw new HttpError(
+      502,
+      `La invitación quedó creada, pero no se pudo enviar el mail a ${email}: ${(err as Error).message}. Copiá el link de abajo y mandáselo por otro medio (WhatsApp, tu mail), o probá con “Reenviar” más tarde.`,
+      "MAIL_FAILED",
+      undefined,
+      { inviteUrl },
+    );
   }
 }
 

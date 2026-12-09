@@ -12,7 +12,18 @@ export async function sendMail(mail: Mail, log: { info: (o: object, m: string) =
     return;
   }
   const { error } = await resend.emails.send({ from: env.MAIL_FROM, ...mail });
-  if (error) throw new Error(`No se pudo enviar el mail: ${error.message}`);
+  if (error) throw new Error(mailErrorText(error.message));
+}
+
+/** Traduce los rechazos más comunes de Resend a algo que se entienda y diga qué hacer. */
+function mailErrorText(raw: string) {
+  if (/testing emails|your own email|verify a domain/i.test(raw))
+    return "Resend está en modo prueba y solo entrega mails a la casilla con la que se creó la cuenta de Resend. Para mandar a cualquier email hay que verificar el dominio en Resend";
+  if (/domain is not verified|not verified/i.test(raw))
+    return "el dominio que figura como remitente (MAIL_FROM) no está verificado en Resend";
+  if (/api key|unauthorized|forbidden/i.test(raw)) return "la clave de Resend (RESEND_API_KEY) es incorrecta o fue borrada";
+  if (/rate limit|too many/i.test(raw)) return "se mandaron demasiados mails seguidos; esperá un minuto";
+  return `Resend respondió: ${raw}`;
 }
 
 const layout = (title: string, body: string, cta: string, url: string) => `

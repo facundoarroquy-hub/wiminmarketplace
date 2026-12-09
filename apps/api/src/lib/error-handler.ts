@@ -95,7 +95,7 @@ export function registerErrorHandlers(app: FastifyInstance) {
     }
 
     if (err instanceof HttpError) {
-      return reply.code(err.statusCode).send({ error: err.message, code: err.code, field: err.field, requestId });
+      return reply.code(err.statusCode).send({ ...err.extra, error: err.message, code: err.code, field: err.field, requestId });
     }
 
     const fe = err as FastifyError & { detail?: string };

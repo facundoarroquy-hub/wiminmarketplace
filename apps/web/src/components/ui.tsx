@@ -103,6 +103,22 @@ export function Card({ title, label, children, className }: { title?: string; la
   );
 }
 
+function CopyLink({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-col gap-2 rounded-md bg-surface-2 p-2 text-xs text-text sm:flex-row sm:items-center">
+      <code className="min-w-0 flex-1 break-all">{url}</code>
+      <button
+        type="button"
+        className="shrink-0 font-semibold text-accent-text underline"
+        onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false))}
+      >
+        {copied ? "¡Copiado!" : "Copiar link"}
+      </button>
+    </div>
+  );
+}
+
 /** Muestra un error de la API o del navegador con su explicación. */
 export function ErrorAlert({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   if (!error) return null;
@@ -115,6 +131,7 @@ export function ErrorAlert({ error, onRetry }: { error: unknown; onRetry?: () =>
           {(error.details.errors as string[]).slice(1).map((m) => <li key={m}>{m}</li>)}
         </ul>
       )}
+      {error instanceof ApiError && typeof error.details?.inviteUrl === "string" && <CopyLink url={error.details.inviteUrl} />}
       {(onRetry || (requestId && error instanceof ApiError && error.status >= 500)) && (
         <div className="flex items-center justify-between gap-3 text-xs">
           {requestId && error instanceof ApiError && error.status >= 500 ? <span className="text-text-muted">Código: {requestId}</span> : <span />}

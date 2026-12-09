@@ -9,6 +9,8 @@ export class HttpError extends Error {
     message: string,
     public code: string,
     public field?: string,
+    /** Datos extra que van en la respuesta (ej. el link de una invitación cuyo mail falló). */
+    public extra?: Record<string, unknown>,
   ) {
     super(message);
   }
