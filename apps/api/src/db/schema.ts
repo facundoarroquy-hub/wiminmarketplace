@@ -5,11 +5,10 @@
  * por su API REST con la publishable key, y así nadie puede leer ni escribir por ahí.
  * Nuestra API se conecta como dueño de la base y no se ve afectada.
  * Toda tabla nueva tiene que llevar .enableRLS().
- * Las columnas de market_metrics se completan cuando tengamos el Excel de ejemplo.
  */
 import {
   pgTable, pgEnum, uuid, text, timestamp, boolean, integer, bigserial, jsonb, date,
-  primaryKey, index, uniqueIndex, numeric,
+  primaryKey, index, uniqueIndex, doublePrecision,
 } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", ["superadmin", "asesor", "cliente"]);
@@ -102,31 +101,71 @@ export const companyCategories = pgTable("company_categories", {
   enabledAt: timestamp("enabled_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [primaryKey({ columns: [t.companyId, t.categoryId] })]).enableRLS();
 
-/** Cada Excel que llega desde Make. Reemplaza todos los datos de su mes (period). */
+/** Tipos de ranking: una hoja del Excel de Virtual Seller cada uno. */
+export const rankingTypeEnum = pgEnum("ranking_type", ["publicaciones", "catalogo", "vendedores", "tiendas", "marcas", "modelos"]);
+
+/**
+ * Cada Excel recibido (desde Make o subido a mano). Un Excel = una categoría + un mes:
+ * al completarse reemplaza los datos de esa categoría en ese mes y nada más.
+ * Los fallidos quedan registrados con el motivo; no tocan los datos.
+ */
 export const importBatches = pgTable("import_batches", {
   id: uuid("id").primaryKey().defaultRandom(),
-  /** Primer día del mes que cubre el Excel, ej. 2026-12-01. */
-  period: date("period").notNull(),
+  /** Primer día del mes que cubre el Excel, ej. 2026-12-01. Null si no se pudo leer. */
+  period: date("period"),
+  categoryId: uuid("category_id").references(() => marketCategories.id),
+  /** Nombre de la categoría tal como vino en el Excel. */
+  categoryLabel: text("category_label"),
   fileName: text("file_name"),
   source: text("source").default("make").notNull(),
+  uploadedBy: uuid("uploaded_by").references(() => users.id),
   status: importStatusEnum("status").default("processing").notNull(),
   rowsReceived: integer("rows_received").default(0).notNull(),
   rowsInserted: integer("rows_inserted").default(0).notNull(),
-  errors: jsonb("errors"),
+  errors: jsonb("errors").$type<string[]>(),
+  warnings: jsonb("warnings").$type<string[]>(),
   createdAt: timestamps.createdAt,
   finishedAt: timestamp("finished_at", { withTimezone: true }),
-}).enableRLS();
+}, (t) => [index("import_batches_created_idx").on(t.createdAt)]).enableRLS();
 
-/** Métricas de mercado. TODO: columnas definitivas según el Excel. */
-export const marketMetrics = pgTable("market_metrics", {
-  id: bigserial("id", { mode: "number" }).primaryKey(),
-  period: date("period").notNull(),
-  date: date("date").notNull(),
+/** Hoja "Resumen": los KPIs de una categoría en un mes. */
+export const marketSummaries = pgTable("market_summaries", {
   categoryId: uuid("category_id").references(() => marketCategories.id).notNull(),
-  metric: text("metric").notNull(),
-  value: numeric("value"),
+  period: date("period").notNull(),
+  sales: doublePrecision("sales"),
+  units: doublePrecision("units"),
+  listingsWithSales: doublePrecision("listings_with_sales"),
+  avgPrice: doublePrecision("avg_price"),
+  sellers: doublePrecision("sellers"),
   importBatchId: uuid("import_batch_id").references(() => importBatches.id).notNull(),
-}, (t) => [index("market_metrics_period_cat_idx").on(t.period, t.categoryId)]).enableRLS();
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [primaryKey({ columns: [t.categoryId, t.period] })]).enableRLS();
+
+/**
+ * Filas de los rankings (Publicaciones, Catálogo, Vendedores, Tiendas oficiales, Marcas, Modelos).
+ * Las columnas comunes van tipadas; las propias de cada hoja (Medalla, Full, GTIN…) van en data.
+ */
+export const marketRankings = pgTable("market_rankings", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  categoryId: uuid("category_id").references(() => marketCategories.id).notNull(),
+  period: date("period").notNull(),
+  type: rankingTypeEnum("type").notNull(),
+  rank: integer("rank").notNull(),
+  /** Posiciones ganadas (+) o perdidas (−) contra el mes anterior. Null = nuevo. */
+  rankDelta: integer("rank_delta"),
+  name: text("name").notNull(),
+  imageUrl: text("image_url"),
+  sales: doublePrecision("sales"),
+  /** Variación % de ventas contra el mes anterior. */
+  salesDelta: doublePrecision("sales_delta"),
+  units: doublePrecision("units"),
+  unitsDelta: doublePrecision("units_delta"),
+  salesShare: doublePrecision("sales_share"),
+  unitsShare: doublePrecision("units_share"),
+  avgPrice: doublePrecision("avg_price"),
+  data: jsonb("data").$type<Record<string, string | number | boolean | null>>().notNull(),
+  importBatchId: uuid("import_batch_id").references(() => importBatches.id).notNull(),
+}, (t) => [index("market_rankings_lookup_idx").on(t.categoryId, t.period, t.type, t.rank)]).enableRLS();
 
 /** Actividad de navegación: secciones, tiempo y acciones. Retención: 2 meses. */
 export const activityEvents = pgTable("activity_events", {

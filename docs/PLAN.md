@@ -61,16 +61,23 @@ Comandos (desde la raíz, con npm workspaces):
 
 Seguridad: contraseñas con argon2, sesión en cookie httpOnly, límite de intentos de login y recuperación de contraseña por mail.
 
-## 5. Métricas de mercado (Excel → Make → API)
+## 5. Métricas de mercado (Excel → Drive → Make → API)
 
-1. Subís el Excel al Drive (siempre con la misma estructura).
-2. Make detecta el archivo nuevo, lee las filas y las manda a `POST /ingest/market-metrics` con la `x-api-key`.
-3. La API valida las columnas. En **una sola transacción**: borra todos los datos del mes del Excel y carga los nuevos. Si algo falla, no se borra nada.
-4. Cada carga queda registrada en `import_batches` (archivo, filas recibidas y cargadas, errores) y el superadmin la ve en el panel.
+**Formato:** Excel de Virtual Seller. **Un archivo = una categoría + un mes**, ej. `VirtualSeller.Analytics_Jardin_y_Aire_Libre_2026-12_ranking.xlsx`.
+- Hojas: **Resumen** (ventas, unidades, publicaciones con ventas, precio promedio, vendedores) y seis rankings top 100: **Publicaciones, Catálogo, Vendedores, Tiendas oficiales, Marcas, Modelos**.
+- Fila 1 de cada hoja: categoría y mes (`AAAA-MM`). Fila 2: encabezados. Desde la 3: datos, hasta "Powered by…".
+- "incremento" al lado de Ranking = puestos ganados/perdidos; al lado de Ventas o Unidades = variación % contra el mes anterior. Vacío = nuevo en el ranking.
 
-Ejemplo: el 9/12 cargás un Excel con datos del 1 al 9 de diciembre. El 15/12 subís otro con datos del 1 al 15: se borran los del 1 al 9 y quedan los del 1 al 15. Los meses anteriores no se tocan.
+**Flujo:**
+1. Subís el Excel a la carpeta de Drive.
+2. Make detecta el archivo nuevo y lo manda entero a `POST /ingest/excel` (multipart, campo `file`, o crudo con `x-file-name`) con el header `x-api-key` (`INGEST_API_KEY`).
+3. La API toma categoría y mes del **nombre del archivo** y los cruza con la fila 1 de las hojas; si no coinciden, rechaza la carga. Si la categoría no existe, la crea (después se habilita a las empresas).
+4. En **una sola transacción** borra los datos de **esa categoría en ese mes** y carga los nuevos. Las demás categorías y meses no se tocan. Si algo falla no se borra nada; Make recibe 422 con el motivo.
+5. Cada carga queda en `import_batches` (archivo, origen, filas, errores y avisos) y se ve en **Cargas**, donde también se puede subir un Excel a mano.
 
-> Pendiente: el Excel de ejemplo, para definir las columnas de `market_metrics` y cómo se detecta el mes.
+Ejemplo: el 9/12 llega Jardín de diciembre con datos al 9. El 15/12 llega otro Jardín de diciembre: reemplaza al anterior. Electro de diciembre sigue igual.
+
+Tablas: `market_summaries` (KPIs por categoría y mes) y `market_rankings` (filas de los rankings; columnas propias de cada hoja en `data`).
 
 ## 6. Trazabilidad
 
@@ -104,7 +111,7 @@ Está definido en `apps/api/src/db/schema.ts`:
 | **0 · Base** (hecha) | Monorepo, tokens de marca, manual corregido, esqueleto de web y API, borrador del modelo de datos |
 | **1 · Acceso** (hecha) | Login, sesiones, invitaciones por mail, recuperar contraseña, superadmin dueño (seed), roles, empresas básicas, auditoría de accesos y cambios |
 | **2 · Gestión** (hecha) | Detalle de empresa (usuarios, invitaciones, categorías), renombrar y activar/desactivar empresas (una empresa desactivada bloquea a sus clientes), ABM de categorías con identificador para el Excel, el cliente ve sus categorías habilitadas |
-| **3 · Datos** | Endpoint de carga, escenario de Make, lotes de importación, panel de métricas del cliente (mobile) |
+| **3 · Datos** (hecha, falta conectar Make) | Lectura del Excel de Virtual Seller, carga por Make y manual con historial y errores claros, panel de mercado mobile (KPIs y 6 rankings con buscador) para clientes y staff |
 | **4 · Trazabilidad** | Tracking de secciones, tiempo y acciones; auditoría; panel con gráficos; limpieza a los 2 meses |
 | **5 · Migración** | Specs de la parte de asesores existente y migración al sistema nuevo |
 | **6 · Deploy** | Dominios, Vercel y Render en producción, link desde la landing existente |

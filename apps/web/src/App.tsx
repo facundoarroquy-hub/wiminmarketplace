@@ -8,16 +8,19 @@ import { AcceptInvitationPage } from "./routes/AcceptInvitationPage";
 import { UsersPage } from "./routes/UsersPage";
 import { InvitationsPage } from "./routes/InvitationsPage";
 import { CompaniesPage } from "./routes/CompaniesPage";
-import { ClientHome } from "./routes/ClientHome";
+import { MarketPage } from "./routes/MarketPage";
+import { ImportsPage } from "./routes/ImportsPage";
 import { CompanyDetailPage } from "./routes/CompanyDetailPage";
 import { CategoriesPage } from "./routes/CategoriesPage";
 import { NotFound } from "./routes/NotFound";
 
 const staffNav = (base: string): NavItem[] => [
+  { to: `${base}/mercado`, label: "Mercado" },
   { to: `${base}/usuarios`, label: "Usuarios" },
   { to: `${base}/invitaciones`, label: "Invitaciones" },
   { to: `${base}/empresas`, label: "Empresas" },
   { to: `${base}/categorias`, label: "Categorías" },
+  { to: `${base}/cargas`, label: "Cargas" },
 ];
 
 /** Todos entran por /login; después cada rol va a su sección. */
@@ -40,7 +43,9 @@ export function App() {
             </RequireRole>
           }
         >
-          <Route index element={<Navigate to="usuarios" replace />} />
+          <Route index element={<Navigate to="mercado" replace />} />
+          <Route path="mercado" element={<MarketPage />} />
+          <Route path="cargas" element={<ImportsPage />} />
           <Route path="usuarios" element={<UsersPage />} />
           <Route path="invitaciones" element={<InvitationsPage />} />
           <Route path="empresas" element={<CompaniesPage />} />
@@ -57,7 +62,7 @@ export function App() {
           </RequireRole>
         }
       >
-        <Route index element={<ClientHome />} />
+        <Route index element={<MarketPage />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

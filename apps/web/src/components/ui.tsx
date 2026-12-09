@@ -110,6 +110,11 @@ export function ErrorAlert({ error, onRetry }: { error: unknown; onRetry?: () =>
   return (
     <div role="alert" className="flex flex-col gap-2 rounded-md border border-danger/50 px-3 py-2 text-sm text-danger">
       <p>{errorText(error)}</p>
+      {error instanceof ApiError && Array.isArray(error.details?.errors) && (error.details.errors as string[]).length > 1 && (
+        <ul className="list-disc pl-5 text-xs">
+          {(error.details.errors as string[]).slice(1).map((m) => <li key={m}>{m}</li>)}
+        </ul>
+      )}
       {(onRetry || (requestId && error instanceof ApiError && error.status >= 500)) && (
         <div className="flex items-center justify-between gap-3 text-xs">
           {requestId && error instanceof ApiError && error.status >= 500 ? <span className="text-text-muted">Código: {requestId}</span> : <span />}

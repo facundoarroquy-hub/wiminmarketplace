@@ -11,6 +11,8 @@ export class ApiError extends Error {
     public code = "UNKNOWN",
     public requestId?: string,
     public field?: string,
+    /** Cuerpo completo de la respuesta (ej. la lista de errores de una carga de Excel). */
+    public details?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -26,12 +28,13 @@ const statusMessage = (status: number) => {
 
 export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response;
+  const isForm = options.body instanceof FormData;
   try {
     res = await fetch(`/api${path}`, {
       method: options.method ?? (options.body ? "POST" : "GET"),
       credentials: "same-origin",
-      headers: options.body ? { "Content-Type": "application/json" } : undefined,
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      headers: options.body && !isForm ? { "Content-Type": "application/json" } : undefined,
+      body: isForm ? (options.body as FormData) : options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
     throw new ApiError(
@@ -57,7 +60,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 
   if (!res.ok) {
     const message = typeof data.error === "string" ? data.error : statusMessage(res.status);
-    const err = new ApiError(res.status, message, String(data.code ?? "HTTP_" + res.status), data.requestId as string | undefined, data.field as string | undefined);
+    const err = new ApiError(res.status, message, String(data.code ?? "HTTP_" + res.status), data.requestId as string | undefined, data.field as string | undefined, data);
     onApiError?.(err);
     throw err;
   }
@@ -130,3 +133,77 @@ export const formatDate = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)) : "—";
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+export type ImportRow = {
+  id: string;
+  fileName: string | null;
+  source: "make" | "manual";
+  status: "processing" | "completed" | "failed";
+  period: string | null;
+  category: string | null;
+  rowsReceived: number;
+  rowsInserted: number;
+  errors: string[] | null;
+  warnings: string[] | null;
+  uploadedBy: string | null;
+  createdAt: string;
+  current: boolean;
+};
+
+export type ImportResult = {
+  id: string;
+  status: "completed" | "failed";
+  category: string | null;
+  period: string | null;
+  rowsInserted: number;
+  errors: string[];
+  warnings: string[];
+};
+
+export type RankingType = "publicaciones" | "catalogo" | "vendedores" | "tiendas" | "marcas" | "modelos";
+
+export type MarketCategory = { id: string; name: string; slug: string; description: string | null; periods: string[] };
+
+export type MarketSummary = { sales: number | null; units: number | null; listingsWithSales: number | null; avgPrice: number | null; sellers: number | null; updatedAt: string };
+
+export type MarketOverview = {
+  category: { id: string; name: string };
+  period: string;
+  summary: MarketSummary;
+  previous: MarketSummary | null;
+  rankings: Partial<Record<RankingType, number>>;
+};
+
+export type RankingRow = {
+  rank: number;
+  rankDelta: number | null;
+  name: string;
+  imageUrl: string | null;
+  sales: number | null;
+  salesDelta: number | null;
+  units: number | null;
+  unitsDelta: number | null;
+  salesShare: number | null;
+  unitsShare: number | null;
+  avgPrice: number | null;
+  data: Record<string, string | number | boolean | null>;
+};
+
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/** "2026-12" o "2026-12-01" → "diciembre 2026". */
+export const formatPeriod = (p: string | null) => {
+  if (!p) return "—";
+  const [y, m] = p.split("-");
+  return `${MONTHS[Number(m) - 1] ?? m} ${y}`;
+};
+
+const nf = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
+const nf1 = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
+export const fmt = {
+  int: (n: number | null) => (n === null ? "—" : nf.format(n)),
+  money: (n: number | null) => (n === null ? "—" : `$ ${nf.format(n)}`),
+  /** En millones a partir de 1 M: "$ 64,1 M", "$ 10.251,1 M". */
+  moneyShort: (n: number | null) => (n === null ? "—" : Math.abs(n) >= 1e6 ? `$ ${nf1.format(n / 1e6)} M` : `$ ${nf.format(n)}`),
+  pct: (n: number | null) => (n === null ? "—" : `${nf2.format(n)} %`),
+};

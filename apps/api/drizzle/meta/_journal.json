@@ -22,6 +22,20 @@
       "when": 1796829996724,
       "tag": "0002_public_arclight",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796831261606,
+      "tag": "0003_market_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796831262497,
+      "tag": "0004_drop_market_metrics",
+      "breakpoints": true
     }
   ]
 }

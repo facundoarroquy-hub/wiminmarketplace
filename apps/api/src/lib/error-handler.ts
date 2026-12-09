@@ -12,6 +12,9 @@ const FIELD_LABELS: Record<string, string> = {
   status: "El estado",
   token: "El link",
   id: "El identificador",
+  categoryId: "La categoría",
+  period: "El mes",
+  type: "El tipo de ranking",
 };
 
 function issueMessage(issue: core.$ZodIssue): string {
@@ -30,6 +33,7 @@ function issueMessage(issue: core.$ZodIssue): string {
     case "invalid_format":
       if (issue.format === "email") return "El email no es válido. Revisá que esté bien escrito (ej: nombre@empresa.com).";
       if (issue.format === "uuid") return `${label} no es válido.`;
+      if (issue.format === "regex" && key === "period") return "El mes tiene que tener formato AAAA-MM (ej: 2026-12).";
       return `${label} tiene un formato incorrecto.`;
     case "invalid_value":
       return `${label} no es una opción válida.`;
@@ -99,6 +103,12 @@ export function registerErrorHandlers(app: FastifyInstance) {
     // Errores propios de Fastify (body mal formado, demasiado grande, etc.)
     if (fe.code === "FST_ERR_CTP_INVALID_JSON_BODY" || fe.code === "FST_ERR_CTP_EMPTY_JSON_BODY" || (fe.statusCode === 400 && fe.code?.startsWith("FST_"))) {
       return reply.code(400).send({ error: "Los datos enviados no tienen un formato válido.", code: "INVALID_BODY", requestId });
+    }
+    if (fe.code === "FST_REQ_FILE_TOO_LARGE" || fe.code === "FST_ERR_CTP_BODY_TOO_LARGE" && req.url.includes("import")) {
+      return reply.code(413).send({ error: "El archivo pesa más de 20 MB. Revisá que sea el Excel correcto.", code: "FILE_TOO_LARGE", requestId });
+    }
+    if (fe.code === "FST_INVALID_MULTIPART_CONTENT_TYPE") {
+      return reply.code(400).send({ error: "No llegó ningún archivo. Mandá el Excel como multipart/form-data en el campo \"file\".", code: "FILE_MISSING", requestId });
     }
     if (fe.code === "FST_ERR_CTP_BODY_TOO_LARGE") {
       return reply.code(413).send({ error: "Lo que enviaste es demasiado grande.", code: "BODY_TOO_LARGE", requestId });
