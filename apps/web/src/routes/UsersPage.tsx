@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, formatDate, roleLabel, type UserRow } from "../lib/api";
 import { useMe } from "../lib/auth";
-import { Alert, Badge, Button, Card, PageTitle } from "../components/ui";
+import { Alert, ErrorAlert, Badge, Button, Card, PageTitle } from "../components/ui";
 
 export function UsersPage() {
   const { data: me } = useMe();
@@ -28,10 +28,12 @@ export function UsersPage() {
           </Button>
         ))}
       </div>
-      {change.error && <Alert>{change.error.message}</Alert>}
+      <ErrorAlert error={change.error} />
       <Card>
         {users.isLoading ? (
           <p className="text-text-muted">Cargando…</p>
+        ) : users.error ? (
+          <ErrorAlert error={users.error} onRetry={() => users.refetch()} />
         ) : rows.length === 0 ? (
           <p className="text-text-muted">No hay usuarios.</p>
         ) : (

@@ -3,9 +3,9 @@ import { Link, Navigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AuthLayout } from "../components/AuthLayout";
 import { PasswordFields, passwordError } from "../components/PasswordFields";
-import { Alert, Button, Field } from "../components/ui";
+import { Alert, ErrorAlert, Button, Field } from "../components/ui";
 import { useSessionMutation } from "../lib/auth";
-import { api, homeFor, roleLabel } from "../lib/api";
+import { api, ApiError, homeFor, roleLabel } from "../lib/api";
 import type { Role } from "@wim/shared";
 
 export function AcceptInvitationPage() {
@@ -28,8 +28,7 @@ export function AcceptInvitationPage() {
     return (
       <AuthLayout title="Invitación no válida">
         <div className="flex flex-col gap-4">
-          <Alert>{info.error?.message ?? "La invitación no es válida o ya venció."}</Alert>
-          <p className="text-sm text-text-muted">Pedile a quien te invitó que te mande una nueva.</p>
+          <ErrorAlert error={info.error} onRetry={info.error instanceof ApiError && info.error.status >= 500 || info.error instanceof ApiError && info.error.status === 0 ? () => info.refetch() : undefined} />
           <Link to="/login" className="text-sm text-label hover:underline">Ir a ingresar</Link>
         </div>
       </AuthLayout>
@@ -52,7 +51,7 @@ export function AcceptInvitationPage() {
         <Field label="Email" type="email" value={info.data.email} disabled readOnly />
         <Field label="Nombre y apellido" autoComplete="name" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
         <PasswordFields password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
-        {(localError || accept.error) && <Alert>{localError ?? accept.error?.message}</Alert>}
+        {localError ? <Alert>{localError}</Alert> : <ErrorAlert error={accept.error} />}
         <Button type="submit" disabled={accept.isPending}>Crear cuenta y entrar</Button>
       </form>
     </AuthLayout>

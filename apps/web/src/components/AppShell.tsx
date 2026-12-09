@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { Badge, cx } from "./ui";
+import { Badge, ErrorAlert, cx } from "./ui";
 import { useLogout, useMe } from "../lib/auth";
 import { roleLabel } from "../lib/api";
 
@@ -72,6 +72,11 @@ export function AppShell({ nav }: { nav: NavItem[] }) {
         )}
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+        {logout.error && (
+          <div className="mb-6">
+            <ErrorAlert error={logout.error} />
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

@@ -1,15 +1,16 @@
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
-import { z, ZodError } from "zod";
-
-z.config(z.locales.es());
-import { HttpError } from "./lib/errors";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { registerErrorHandlers, rateLimitMessage } from "./lib/error-handler";
 import { authPlugin } from "./plugins/auth";
 import { authRoutes } from "./modules/auth";
 import { invitationRoutes } from "./modules/invitations";
 import { userRoutes } from "./modules/users";
 import { companyRoutes } from "./modules/companies";
+
+z.config(z.locales.es());
 
 /**
  * El front llama a la API por el mismo dominio:
@@ -18,22 +19,13 @@ import { companyRoutes } from "./modules/companies";
  * Por eso no hace falta CORS y la cookie de sesión es de primera parte.
  */
 export function buildApp() {
-  const app = Fastify({ logger: true, trustProxy: true });
+  // requestId corto: aparece en los errores para poder buscarlo en los logs.
+  const app = Fastify({ logger: true, trustProxy: true, genReqId: () => randomUUID().slice(0, 8) });
 
+  registerErrorHandlers(app);
   app.register(cookie);
-  app.register(rateLimit, { global: false });
+  app.register(rateLimit, { global: false, errorResponseBuilder: rateLimitMessage });
   app.register(authPlugin);
-
-  app.setErrorHandler((err, req, reply) => {
-    if (err instanceof ZodError) {
-      return reply.code(400).send({ error: err.issues[0]?.message ?? "Datos inválidos.", issues: err.issues });
-    }
-    if (err instanceof HttpError) return reply.code(err.statusCode).send({ error: err.message });
-    const status = (err as { statusCode?: number }).statusCode;
-    if (status === 429) return reply.code(429).send({ error: "Demasiados intentos. Esperá un momento." });
-    req.log.error(err);
-    return reply.code(500).send({ error: "Error interno." });
-  });
 
   app.get("/health", async () => ({ ok: true }));
   app.register(authRoutes);

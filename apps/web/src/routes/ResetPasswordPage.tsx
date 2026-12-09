@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useParams } from "react-router";
 import { AuthLayout } from "../components/AuthLayout";
 import { PasswordFields, passwordError } from "../components/PasswordFields";
-import { Alert, Button } from "../components/ui";
+import { Alert, ErrorAlert, Button } from "../components/ui";
 import { useSessionMutation } from "../lib/auth";
 import { homeFor } from "../lib/api";
 
@@ -26,7 +26,7 @@ export function ResetPasswordPage() {
     <AuthLayout title="Definí tu contraseña">
       <form className="flex flex-col gap-4" onSubmit={submit}>
         <PasswordFields password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
-        {(localError || reset.error) && <Alert>{localError ?? reset.error?.message}</Alert>}
+        {localError ? <Alert>{localError}</Alert> : <ErrorAlert error={reset.error} />}
         <Button type="submit" disabled={reset.isPending}>Guardar y entrar</Button>
       </form>
     </AuthLayout>

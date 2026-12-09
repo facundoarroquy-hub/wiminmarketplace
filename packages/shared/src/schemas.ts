@@ -3,7 +3,7 @@ import { ROLES } from "./roles";
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
-  password: z.string().min(8),
+  password: z.string().min(1),
 });
 
 export const invitationSchema = z.object({

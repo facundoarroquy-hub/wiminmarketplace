@@ -7,7 +7,7 @@ import { companies, invitations, users } from "../db/schema";
 import { DAY, fromNow, hashToken, newToken } from "../lib/tokens";
 import { hashPassword } from "../lib/password";
 import { audit } from "../lib/audit";
-import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
+import { HttpError, badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { invitationMail, sendMail } from "../lib/mail";
 import { env } from "../env";
 import { SESSION_COOKIE, cookieOptions, requireRole } from "../plugins/auth";
@@ -29,7 +29,21 @@ async function findValidByToken(token: string) {
 }
 
 async function send(app: FastifyInstance, email: string, token: string, inviterName: string) {
-  await sendMail(invitationMail(email, `${env.APP_URL}/invitacion/${token}`, inviterName), app.log);
+  try {
+    await sendMail(invitationMail(email, `${env.APP_URL}/invitacion/${token}`, inviterName), app.log);
+  } catch (err) {
+    app.log.error({ err }, "invitation mail failed");
+    throw new HttpError(502, `La invitación quedó creada, pero no se pudo enviar el mail a ${email} (${(err as Error).message}). Probá con “Reenviar” en unos minutos.`, "MAIL_FAILED");
+  }
+}
+
+/** Explica por qué un link de invitación no sirve. */
+async function invalidTokenError(token: string) {
+  const [inv] = await db.select().from(invitations).where(eq(invitations.tokenHash, hashToken(token))).limit(1);
+  if (!inv) return badRequest("El link de invitación no es válido. Revisá que lo hayas copiado completo o pedí que te inviten de nuevo.", "INVITATION_INVALID");
+  if (inv.acceptedAt) return badRequest("Esta invitación ya se usó para crear la cuenta. Ingresá con tu email y contraseña.", "INVITATION_USED");
+  if (inv.revokedAt) return badRequest("Esta invitación fue cancelada o reemplazada por una más nueva. Buscá el último mail o pedí que te inviten de nuevo.", "INVITATION_REVOKED");
+  return badRequest("La invitación venció (dura 7 días). Pedí a quien te invitó que te la reenvíe.", "INVITATION_EXPIRED");
 }
 
 export async function invitationRoutes(app: FastifyInstance) {
@@ -59,18 +73,27 @@ export async function invitationRoutes(app: FastifyInstance) {
   app.post("/invitations", { preHandler: staff }, async (req, reply) => {
     const input = invitationSchema.parse(req.body);
     const me = req.user!;
-    if (!canInvite(me.role, input.role)) throw forbidden(`No podés invitar usuarios con rol ${input.role}.`);
+    if (!canInvite(me.role, input.role))
+      throw forbidden(me.role === "asesor" ? "Los asesores solo pueden invitar clientes." : `No podés invitar usuarios con rol ${input.role}.`, "ROLE_NOT_ALLOWED");
 
     let companyId: string | null = null;
     if (input.role === "cliente") {
-      if (!input.companyId) throw badRequest("Elegí la empresa del cliente.");
+      if (!input.companyId) throw badRequest("Para invitar a un cliente tenés que elegir su empresa.", "COMPANY_REQUIRED", "companyId");
       const [company] = await db.select().from(companies).where(eq(companies.id, input.companyId)).limit(1);
-      if (!company || !company.active) throw badRequest("La empresa no existe o está inactiva.");
+      if (!company) throw badRequest("La empresa elegida ya no existe. Recargá la página y elegí otra.", "COMPANY_NOT_FOUND", "companyId");
+      if (!company.active) throw badRequest(`La empresa ${company.name} está desactivada. Activala antes de invitar usuarios.`, "COMPANY_INACTIVE", "companyId");
       companyId = company.id;
     }
 
-    const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1);
-    if (existing) throw conflict("Ya existe un usuario con ese email.");
+    const [existing] = await db.select({ id: users.id, status: users.status }).from(users).where(eq(users.email, input.email)).limit(1);
+    if (existing)
+      throw conflict(
+        existing.status === "disabled"
+          ? `${input.email} ya tiene una cuenta, pero está desactivada. Podés reactivarla desde Usuarios.`
+          : `${input.email} ya tiene una cuenta activa. No hace falta invitarlo.`,
+        "USER_EXISTS",
+        "email",
+      );
 
     const token = newToken();
     const invitation = await db.transaction(async (tx) => {
@@ -91,8 +114,8 @@ export async function invitationRoutes(app: FastifyInstance) {
 
   async function loadManageable(id: string, role: Role) {
     const [inv] = await db.select().from(invitations).where(and(eq(invitations.id, id), pendingWhere())).limit(1);
-    if (!inv) throw notFound("La invitación no existe o ya no está pendiente.");
-    if (!canInvite(role, inv.role)) throw forbidden();
+    if (!inv) throw notFound("Esta invitación ya no está pendiente: puede que la hayan aceptado, cancelado o que haya vencido. Recargá la lista.", "INVITATION_NOT_PENDING");
+    if (!canInvite(role, inv.role)) throw forbidden("Los asesores solo pueden gestionar invitaciones de clientes.", "ROLE_NOT_ALLOWED");
     return inv;
   }
 
@@ -118,7 +141,7 @@ export async function invitationRoutes(app: FastifyInstance) {
   app.get("/invitations/token/:token", async (req) => {
     const { token } = z.object({ token: z.string().min(10) }).parse(req.params);
     const row = await findValidByToken(token);
-    if (!row) throw notFound("La invitación no es válida o ya venció.");
+    if (!row) throw await invalidTokenError(token);
     return { email: row.invitation.email, role: row.invitation.role, companyName: row.companyName };
   });
 
@@ -127,12 +150,12 @@ export async function invitationRoutes(app: FastifyInstance) {
       .object({ token: z.string().min(10), name: z.string().trim().min(2).max(120), password: passwordSchema })
       .parse(req.body);
     const row = await findValidByToken(token);
-    if (!row) throw badRequest("La invitación no es válida o ya venció.");
+    if (!row) throw await invalidTokenError(token);
     const inv = row.invitation;
 
     const user = await db.transaction(async (tx) => {
       const [existing] = await tx.select({ id: users.id }).from(users).where(eq(users.email, inv.email)).limit(1);
-      if (existing) throw conflict("Ya existe un usuario con ese email.");
+      if (existing) throw conflict("Ya existe una cuenta con este email. Ingresá con tu email y contraseña.", "USER_EXISTS");
       const [created] = await tx
         .insert(users)
         .values({ email: inv.email, name, passwordHash: await hashPassword(password), role: inv.role, companyId: inv.companyId })

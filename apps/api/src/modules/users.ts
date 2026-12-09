@@ -23,7 +23,7 @@ const publicUser = {
 
 async function loadUser(id: string) {
   const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!user) throw notFound("El usuario no existe.");
+  if (!user) throw notFound("Ese usuario no existe. Puede que la lista esté desactualizada: recargá la página.", "USER_NOT_FOUND");
   return user;
 }
 
@@ -39,9 +39,9 @@ export async function userRoutes(app: FastifyInstance) {
     const { id } = uuidParam.parse(req.params);
     const { role } = z.object({ role: z.enum(["superadmin", "asesor"]) }).parse(req.body);
     const target = await loadUser(id);
-    if (target.isOwner) throw forbidden("Al dueño no se le puede cambiar el rol.");
-    if (target.id === req.user!.id) throw badRequest("No podés cambiar tu propio rol.");
-    if (target.role === "cliente") throw badRequest("Los clientes no pueden ser superadmin.");
+    if (target.isOwner) throw forbidden("Este usuario es el dueño de la plataforma: su rol de superadmin no se puede quitar.", "OWNER_PROTECTED");
+    if (target.id === req.user!.id) throw badRequest("No podés cambiar tu propio rol. Pedíselo a otro superadmin.", "SELF_ROLE_CHANGE");
+    if (target.role === "cliente") throw badRequest("Solo los asesores pueden pasar a superadmin. Un cliente no puede tener ese rol.", "CLIENT_CANNOT_BE_ADMIN");
     if (target.role === role) return { ok: true };
     await db.update(users).set({ role, updatedAt: new Date() }).where(eq(users.id, id));
     await audit(req, { action: "user.role_changed", entityType: "user", entityId: id, before: { role: target.role }, after: { role } });
@@ -53,9 +53,9 @@ export async function userRoutes(app: FastifyInstance) {
     const { id } = uuidParam.parse(req.params);
     const { status } = z.object({ status: z.enum(["active", "disabled"]) }).parse(req.body);
     const target = await loadUser(id);
-    if (target.isOwner) throw forbidden("Al dueño no se lo puede desactivar.");
-    if (target.id === req.user!.id) throw badRequest("No podés desactivarte a vos mismo.");
-    if (req.user!.role === "asesor" && target.role !== "cliente") throw forbidden();
+    if (target.isOwner) throw forbidden("Este usuario es el dueño de la plataforma y no se puede desactivar.", "OWNER_PROTECTED");
+    if (target.id === req.user!.id) throw badRequest("No podés desactivar tu propio usuario.", "SELF_DISABLE");
+    if (req.user!.role === "asesor" && target.role !== "cliente") throw forbidden("Los asesores solo pueden activar o desactivar clientes.", "ROLE_NOT_ALLOWED");
     if (target.status === status) return { ok: true };
     await db.update(users).set({ status, updatedAt: new Date() }).where(eq(users.id, id));
     if (status === "disabled") {

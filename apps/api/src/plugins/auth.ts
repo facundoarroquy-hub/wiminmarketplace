@@ -24,8 +24,12 @@ export type SessionUser = {
 declare module "fastify" {
   interface FastifyRequest {
     user: SessionUser | null;
+    /** Había cookie de sesión pero ya no es válida (venció, se cerró o el usuario fue desactivado). */
+    sessionProblem: "expired" | "disabled" | null;
   }
 }
+
+const ROLE_LABEL: Record<Role, string> = { superadmin: "superadmin", asesor: "asesores", cliente: "clientes" };
 
 export const cookieOptions = {
   path: "/",
@@ -38,6 +42,7 @@ export const cookieOptions = {
 /** Carga request.user desde la cookie de sesión en cada request. */
 export const authPlugin = fp(async (app) => {
   app.decorateRequest("user", null);
+  app.decorateRequest("sessionProblem", null);
   app.addHook("onRequest", async (req) => {
     const token = req.cookies[SESSION_COOKIE];
     if (!token) return;
@@ -56,7 +61,11 @@ export const authPlugin = fp(async (app) => {
       .innerJoin(users, eq(users.id, sessions.userId))
       .where(and(eq(sessions.tokenHash, hashToken(token)), isNull(sessions.revokedAt), gt(sessions.expiresAt, new Date())))
       .limit(1);
-    if (row && row.status === "active") {
+    if (!row) {
+      req.sessionProblem = "expired";
+    } else if (row.status !== "active") {
+      req.sessionProblem = "disabled";
+    } else {
       const { status: _status, ...user } = row;
       req.user = user;
     }
@@ -67,8 +76,15 @@ export const authPlugin = fp(async (app) => {
 export const requireRole =
   (...roles: Role[]) =>
   async (req: FastifyRequest, _reply: FastifyReply) => {
-    if (!req.user) throw unauthorized();
-    if (roles.length && !roles.includes(req.user.role)) throw forbidden();
+    if (!req.user) {
+      if (req.sessionProblem === "disabled")
+        throw unauthorized("Tu usuario está desactivado. Si creés que es un error, contactá a tu asesor o al administrador.", "USER_DISABLED");
+      if (req.sessionProblem === "expired")
+        throw unauthorized("Tu sesión venció o se cerró (por ejemplo, si cambiaste la contraseña). Volvé a ingresar.", "SESSION_EXPIRED");
+      throw unauthorized();
+    }
+    if (roles.length && !roles.includes(req.user.role))
+      throw forbidden(`Esta acción es solo para ${roles.map((r) => ROLE_LABEL[r]).join(" y ")}. Tu usuario es ${req.user.role}.`, "ROLE_NOT_ALLOWED");
   };
 
 export const requireAuth = requireRole();

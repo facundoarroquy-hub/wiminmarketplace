@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CAN_INVITE, type Role } from "@wim/shared";
 import { api, formatDate, roleLabel, type Company, type Invitation } from "../lib/api";
 import { useMe } from "../lib/auth";
-import { Alert, Badge, Button, Card, Field, PageTitle, Select } from "../components/ui";
+import { Alert, ErrorAlert, Badge, Button, Card, Field, PageTitle, Select } from "../components/ui";
 
 export function InvitationsPage() {
   const { data: me } = useMe();
@@ -47,7 +47,9 @@ export function InvitationsPage() {
               </Select>
             )}
             {role === "cliente" && (
-              activeCompanies.length ? (
+              companies.error ? (
+                <ErrorAlert error={companies.error} onRetry={() => companies.refetch()} />
+              ) : activeCompanies.length ? (
                 <Select label="Empresa" required value={companyId} onChange={(e) => setCompanyId(e.target.value)}>
                   <option value="" disabled>Elegí una empresa</option>
                   {activeCompanies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -56,16 +58,18 @@ export function InvitationsPage() {
                 <Alert kind="info">Primero creá una empresa en la sección Empresas.</Alert>
               )
             )}
-            {invite.error && <Alert>{invite.error.message}</Alert>}
+            <ErrorAlert error={invite.error} />
             {invite.isSuccess && <Alert kind="success">Invitación enviada.</Alert>}
             <Button type="submit" disabled={invite.isPending || (role === "cliente" && !companyId)}>Enviar invitación</Button>
           </form>
         </Card>
 
         <Card label="Pendientes" title={`${invitations.data?.length ?? 0} invitaciones sin aceptar`}>
-          {act.error && <div className="mb-3"><Alert>{act.error.message}</Alert></div>}
+          {act.error && <div className="mb-3"><ErrorAlert error={act.error} /></div>}
           {invitations.isLoading ? (
             <p className="text-text-muted">Cargando…</p>
+          ) : invitations.error ? (
+            <ErrorAlert error={invitations.error} onRetry={() => invitations.refetch()} />
           ) : !invitations.data?.length ? (
             <p className="text-text-muted">No hay invitaciones pendientes.</p>
           ) : (

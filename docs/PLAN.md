@@ -109,7 +109,19 @@ Está definido en `apps/api/src/db/schema.ts`:
 | **5 · Migración** | Specs de la parte de asesores existente y migración al sistema nuevo |
 | **6 · Deploy** | Dominios, Vercel y Render en producción, link desde la landing existente |
 
-## 10. Desarrollo local
+## 10. Errores
+
+Regla: todo error que vea un usuario explica qué pasó y, si se puede, qué hacer.
+
+- La API responde siempre `{ error, code, field?, requestId }`. `error` es el texto en español que se muestra tal cual; `code` (ej. `SESSION_EXPIRED`, `USER_EXISTS`) es para la lógica del front.
+- Validaciones: se dice qué campo falta o está mal ("Falta completar: email", "La contraseña tiene que tener al menos 10 caracteres").
+- Errores inesperados (500): se registran completos en los logs y el usuario ve un código corto para pasarle a soporte.
+- Base caída, mail que no sale, demasiados intentos, links vencidos/usados/cancelados: cada uno con su mensaje.
+- Web: sin conexión, servidor caído, sesión vencida (vuelve al login con el motivo), página inexistente y pantallas que se rompen (muestran el detalle en vez de quedar en blanco).
+- Excepción por seguridad: en el login no se dice si el email existe o si la contraseña está mal.
+- Errores nuevos: usar los helpers de `apps/api/src/lib/errors.ts` con mensaje claro y un `code`.
+
+## 11. Desarrollo local
 
 1. Postgres local (o el de Supabase) en `apps/api/.env` → `DATABASE_URL`.
 2. `npm run db:migrate -w @wim/api` crea las tablas.
@@ -118,7 +130,7 @@ Está definido en `apps/api/src/db/schema.ts`:
 
 Cambios de base de datos: se edita `apps/api/src/db/schema.ts`, después `npm run db:generate -w @wim/api` y `db:migrate`.
 
-## 11. Decisiones pendientes
+## 12. Decisiones pendientes
 
 1. **Excel de ejemplo:** columnas, cómo se identifica la categoría y el mes.
 2. **Auditoría:** ¿también 2 meses, o más tiempo para lo crítico (cambios de rol, invitaciones)? Recomiendo 1 año para la auditoría y 2 meses para la actividad.

@@ -1,3 +1,4 @@
+import { ApiError, errorText } from "../lib/api";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -53,6 +54,27 @@ export function Card({ title, label, children, className }: { title?: string; la
       {title && <h2 className="mt-1 text-lg font-bold text-accent-text">{title}</h2>}
       <div className={title || label ? "mt-4" : ""}>{children}</div>
     </section>
+  );
+}
+
+/** Muestra un error de la API o del navegador con su explicación. */
+export function ErrorAlert({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  if (!error) return null;
+  const requestId = error instanceof ApiError ? error.requestId : undefined;
+  return (
+    <div role="alert" className="flex flex-col gap-2 rounded-md border border-danger/50 px-3 py-2 text-sm text-danger">
+      <p>{errorText(error)}</p>
+      {(onRetry || (requestId && error instanceof ApiError && error.status >= 500)) && (
+        <div className="flex items-center justify-between gap-3 text-xs">
+          {requestId && error instanceof ApiError && error.status >= 500 ? <span className="text-text-muted">Código: {requestId}</span> : <span />}
+          {onRetry && (
+            <button type="button" onClick={onRetry} className="font-semibold underline">
+              Reintentar
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

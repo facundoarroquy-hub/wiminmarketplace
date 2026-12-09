@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, formatDate, type Company } from "../lib/api";
-import { Alert, Button, Card, Field, PageTitle } from "../components/ui";
+import { Alert, ErrorAlert, Button, Card, Field, PageTitle } from "../components/ui";
 
 export function CompaniesPage() {
   const qc = useQueryClient();
@@ -26,13 +26,15 @@ export function CompaniesPage() {
         <Card label="Nueva empresa" title="Crear empresa">
           <form className="flex flex-col gap-4" onSubmit={submit}>
             <Field label="Nombre" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
-            {create.error && <Alert>{create.error.message}</Alert>}
+            <ErrorAlert error={create.error} />
             <Button type="submit" disabled={create.isPending}>Crear</Button>
           </form>
         </Card>
         <Card label="Listado" title={`${companies.data?.length ?? 0} empresas`}>
           {companies.isLoading ? (
             <p className="text-text-muted">Cargando…</p>
+          ) : companies.error ? (
+            <ErrorAlert error={companies.error} onRetry={() => companies.refetch()} />
           ) : !companies.data?.length ? (
             <p className="text-text-muted">Todavía no hay empresas.</p>
           ) : (
