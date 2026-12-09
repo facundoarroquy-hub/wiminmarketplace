@@ -93,7 +93,8 @@ export async function importWorkbook(
     return { id: batch.id, status: "failed" as const, category: extra.categoryLabel ?? null, period: extra.period ?? null, rowsInserted: 0, errors, warnings: extra.warnings ?? [] };
   };
 
-  if (input.fileName && !/\.xlsx$/i.test(input.fileName)) {
+  // Sin extensión se acepta (Drive a veces la saca); con otra extensión (.csv, .xls…) no.
+  if (input.fileName && /\.[a-z0-9]{2,5}$/i.test(input.fileName) && !/\.xlsx$/i.test(input.fileName)) {
     return fail([`"${input.fileName}" no es un Excel .xlsx. Exportalo como .xlsx y volvé a subirlo.`]);
   }
 
