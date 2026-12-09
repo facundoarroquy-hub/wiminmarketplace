@@ -1,0 +1,35 @@
+# Blueprint de Render para la API de WIM. En Render: New → Blueprint → elegir este repo.
+# Las variables con sync:false se completan a mano en el momento de crear el servicio.
+services:
+  - type: web
+    name: wim-api
+    runtime: node
+    region: oregon
+    # free duerme el servicio tras 15 min sin uso (la primera request tarda ~1 min).
+    # Para que Make y los clientes no esperen, conviene "starter".
+    plan: free
+    branch: main
+    buildCommand: npm ci --include=dev && npm run typecheck -w @wim/api
+    startCommand: npm run start -w @wim/api
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: INGEST_API_KEY
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: WIM <onboarding@resend.dev>
