@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://REEMPLAZAR-api.onrender.com/:path*"
+      "destination": "https://wim-api.onrender.com/:path*"
     },
     {
       "source": "/(.*)",
