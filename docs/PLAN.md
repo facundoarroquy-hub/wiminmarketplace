@@ -27,12 +27,20 @@ Comandos (desde la raíz, con npm workspaces):
 
 ## 2. Infraestructura
 
-- **Base de datos:** Postgres en Supabase. Solo se usa como base de datos; la lógica de permisos vive en la API.
-- **API:** Render (web service Node), región **Oregon**, la misma zona que la base (Supabase en us-west-2). Variables en `apps/api/.env.example`.
-- **Web:** Vercel (root directory `apps/web`).
-- **Landing:** ya existe y vive fuera de este repo. Su botón "Ingresar" apunta a `app.<dominio>/login`.
-- **Dominios propuestos:** `wim.com` (landing existente), `app.wim.com` (web). La web llama a la API por `app.wim.com/api/*` con un rewrite de Vercel hacia Render. Así la cookie de sesión es del mismo sitio y no hay problemas de CORS ni de cookies de terceros en Safari/iPhone.
-- **Mails:** Resend (invitaciones, recuperar contraseña).
+| Pieza | Dónde | Dirección actual |
+|---|---|---|
+| Web | Vercel (plan Hobby), root directory `apps/web`, rama de producción `main` | https://wiminmarketplace.vercel.app |
+| API | Render (plan Free), servicio `wim-api`, región **Oregon**, rama `main`, definido en `render.yaml` | https://wim-api.onrender.com |
+| Base de datos | Supabase (us-west-2), session pooler | — |
+| Mails | Resend, por ahora desde `onboarding@resend.dev` (solo entrega a la casilla de la cuenta) | — |
+
+- Repo: `facundoarroquy-hub/wiminmarketplace`. Se trabaja en `develop`; lo que se publica va a `main` y Vercel y Render se actualizan solos.
+- La web llama a la API por `/api/*` con un rewrite de Vercel hacia Render (`apps/web/vercel.json`): la cookie de sesión es del mismo sitio y no hay problemas de CORS ni de cookies de terceros en Safari/iPhone.
+- Plan Free de Render: la API se duerme tras 15 min sin uso y tarda ~1 min en volver. La web muestra una pantalla de carga mientras tanto (`WakeGate`). Para clientes reales: Render Starter y Vercel Pro (Hobby es solo uso no comercial).
+- Variables de la API en Render: `DATABASE_URL`, `APP_URL` (dirección pública de la web, se usa en los links de los mails), `INGEST_API_KEY` (la usa Make), `RESEND_API_KEY`, `MAIL_FROM`, `NODE_ENV`, `NODE_VERSION`.
+- Migraciones: se aplican a mano con `npm run db:migrate -w @wim/api` antes de publicar.
+- **Dominio pendiente:** cuando se compre, se agrega en Vercel (Settings → Domains), se cambia `APP_URL` en Render y, para mandar mails a cualquiera, se verifica `mail.wininmarketplace.com` en Resend y se cambia `MAIL_FROM`.
+- **Landing:** ya existe y vive fuera de este repo. Su botón "Ingresar" tiene que apuntar a `/login` de la web.
 
 ## 3. Roles y permisos
 
