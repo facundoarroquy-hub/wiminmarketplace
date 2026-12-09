@@ -10,3 +10,6 @@ npm install
 npm run dev:web      # http://localhost:5173
 npm run dev:api      # http://localhost:3000 (copiar apps/api/.env.example a .env)
 ```
+
+Primera vez: `npm run db:migrate -w @wim/api` y `npm run seed:owner -w @wim/api -- tu@email.com "Tu nombre"`. Detalle en docs/PLAN.md §10.
+

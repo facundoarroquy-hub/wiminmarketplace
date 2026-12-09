@@ -1,21 +1,61 @@
 import { Navigate, Route, Routes } from "react-router";
+import { AppShell, type NavItem } from "./components/AppShell";
+import { RequireRole } from "./components/RequireRole";
 import { LoginPage } from "./routes/LoginPage";
-import { Placeholder } from "./routes/Placeholder";
+import { ForgotPasswordPage } from "./routes/ForgotPasswordPage";
+import { ResetPasswordPage } from "./routes/ResetPasswordPage";
+import { AcceptInvitationPage } from "./routes/AcceptInvitationPage";
+import { UsersPage } from "./routes/UsersPage";
+import { InvitationsPage } from "./routes/InvitationsPage";
+import { CompaniesPage } from "./routes/CompaniesPage";
+import { ClientHome } from "./routes/ClientHome";
+import { NotFound } from "./routes/NotFound";
 
-/**
- * Rutas por rol. Todos entran por /login; después del login la API devuelve el rol
- * y se redirige a la home que corresponde.
- */
+const staffNav = (base: string): NavItem[] => [
+  { to: `${base}/usuarios`, label: "Usuarios" },
+  { to: `${base}/invitaciones`, label: "Invitaciones" },
+  { to: `${base}/empresas`, label: "Empresas" },
+];
+
+/** Todos entran por /login; después cada rol va a su sección. */
 export function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/invitacion/:token" element={<Placeholder title="Aceptar invitación" />} />
-      <Route path="/admin/*" element={<Placeholder title="Superadmin" />} />
-      <Route path="/asesor/*" element={<Placeholder title="Asesor" />} />
-      <Route path="/cliente/*" element={<Placeholder title="Panel de mercado" />} />
-      <Route path="*" element={<Placeholder title="Página no encontrada" />} />
+      <Route path="/recuperar" element={<ForgotPasswordPage />} />
+      <Route path="/restablecer/:token" element={<ResetPasswordPage />} />
+      <Route path="/invitacion/:token" element={<AcceptInvitationPage />} />
+
+      {(["admin", "asesor"] as const).map((base) => (
+        <Route
+          key={base}
+          path={`/${base}`}
+          element={
+            <RequireRole roles={base === "admin" ? ["superadmin"] : ["asesor"]}>
+              <AppShell nav={staffNav(`/${base}`)} />
+            </RequireRole>
+          }
+        >
+          <Route index element={<Navigate to="usuarios" replace />} />
+          <Route path="usuarios" element={<UsersPage />} />
+          <Route path="invitaciones" element={<InvitationsPage />} />
+          <Route path="empresas" element={<CompaniesPage />} />
+        </Route>
+      ))}
+
+      <Route
+        path="/cliente"
+        element={
+          <RequireRole roles={["cliente"]}>
+            <AppShell nav={[{ to: "/cliente", label: "Mercado" }]} />
+          </RequireRole>
+        }
+      >
+        <Route index element={<ClientHome />} />
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

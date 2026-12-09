@@ -1,33 +1,43 @@
-import { Logo } from "../components/Logo";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { AuthLayout } from "../components/AuthLayout";
+import { Alert, Button, Field } from "../components/ui";
+import { useMe, useSessionMutation } from "../lib/auth";
+import { homeFor } from "../lib/api";
 
 export function LoginPage() {
+  const { data: me } = useMe();
+  const login = useSessionMutation<{ email: string; password: string }>("/auth/login");
+  const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    if (login.data) navigate(from ?? homeFor(login.data.user.role), { replace: true });
+  }, [login.data, from, navigate]);
+
+  if (me && !login.data) return <Navigate to={homeFor(me.role)} replace />;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    login.mutate({ email, password });
+  };
+
   return (
-    <div className="flex min-h-dvh flex-col p-4 sm:p-8">
-      <div className="flex justify-end">
-        <ThemeToggle />
-      </div>
-      <main className="m-auto w-full max-w-sm">
-        <Logo className="mx-auto h-12" />
-        <form
-          className="mt-10 flex flex-col gap-4 rounded-lg border border-border bg-surface p-6"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <h1 className="text-xl font-bold text-accent-text">Ingresar</h1>
-          <label className="flex flex-col gap-1 text-sm text-text-muted">
-            Email
-            <input type="email" autoComplete="email" required className="rounded-md border border-border bg-bg px-3 py-2 text-base text-text outline-none focus:border-primary" />
-          </label>
-          <label className="flex flex-col gap-1 text-sm text-text-muted">
-            Contraseña
-            <input type="password" autoComplete="current-password" required className="rounded-md border border-border bg-bg px-3 py-2 text-base text-text outline-none focus:border-primary" />
-          </label>
-          <button type="submit" className="mt-2 rounded-md bg-accent px-4 py-2.5 font-bold text-on-accent hover:bg-accent-hover">
-            Entrar
-          </button>
-          <p className="text-center text-xs text-text-muted">El acceso es solo por invitación.</p>
-        </form>
-      </main>
-    </div>
+    <AuthLayout title="Ingresar">
+      <form className="flex flex-col gap-4" onSubmit={submit}>
+        <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label="Contraseña" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        {login.error && <Alert>{login.error.message}</Alert>}
+        <Button type="submit" disabled={login.isPending} className="mt-1 py-2.5">
+          {login.isPending ? "Ingresando…" : "Entrar"}
+        </Button>
+        <Link to="/recuperar" className="text-center text-sm text-label hover:underline">
+          ¿Olvidaste tu contraseña?
+        </Link>
+        <p className="text-center text-xs text-text-muted">El acceso es solo por invitación.</p>
+      </form>
+    </AuthLayout>
   );
 }

@@ -28,7 +28,7 @@ Comandos (desde la raíz, con npm workspaces):
 ## 2. Infraestructura
 
 - **Base de datos:** Postgres en Supabase. Solo se usa como base de datos; la lógica de permisos vive en la API.
-- **API:** Render (web service Node). Variables en `apps/api/.env.example`.
+- **API:** Render (web service Node), región **Oregon**, la misma zona que la base (Supabase en us-west-2). Variables en `apps/api/.env.example`.
 - **Web:** Vercel (root directory `apps/web`).
 - **Landing:** ya existe y vive fuera de este repo. Su botón "Ingresar" apunta a `app.<dominio>/login`.
 - **Dominios propuestos:** `wim.com` (landing existente), `app.wim.com` (web). La web llama a la API por `app.wim.com/api/*` con un rewrite de Vercel hacia Render. Así la cookie de sesión es del mismo sitio y no hay problemas de CORS ni de cookies de terceros en Safari/iPhone.
@@ -102,14 +102,23 @@ Está definido en `apps/api/src/db/schema.ts`:
 | Fase | Contenido |
 |---|---|
 | **0 · Base** (hecha) | Monorepo, tokens de marca, manual corregido, esqueleto de web y API, borrador del modelo de datos |
-| **1 · Acceso** | Proyecto de Supabase, migraciones, login, sesiones, invitaciones por mail, superadmin dueño (seed), roles |
-| **2 · Gestión** | Empresas, usuarios por empresa, categorías habilitadas, elevar/quitar superadmin, desactivar usuarios |
+| **1 · Acceso** (hecha, falta Supabase) | Login, sesiones, invitaciones por mail, recuperar contraseña, superadmin dueño (seed), roles, empresas básicas, auditoría de accesos y cambios |
+| **2 · Gestión** | Detalle de empresa con sus usuarios, categorías habilitadas por empresa, editar/desactivar empresas (elevar/quitar superadmin y desactivar usuarios ya están) |
 | **3 · Datos** | Endpoint de carga, escenario de Make, lotes de importación, panel de métricas del cliente (mobile) |
 | **4 · Trazabilidad** | Tracking de secciones, tiempo y acciones; auditoría; panel con gráficos; limpieza a los 2 meses |
 | **5 · Migración** | Specs de la parte de asesores existente y migración al sistema nuevo |
 | **6 · Deploy** | Dominios, Vercel y Render en producción, link desde la landing existente |
 
-## 10. Decisiones pendientes
+## 10. Desarrollo local
+
+1. Postgres local (o el de Supabase) en `apps/api/.env` → `DATABASE_URL`.
+2. `npm run db:migrate -w @wim/api` crea las tablas.
+3. `npm run seed:owner -w @wim/api -- tu@email.com "Tu nombre"` crea el superadmin dueño e imprime el link para definir la contraseña.
+4. `npm run dev:api` y `npm run dev:web`. Sin `RESEND_API_KEY`, los mails (invitaciones, recuperar contraseña) se imprimen en la consola de la API.
+
+Cambios de base de datos: se edita `apps/api/src/db/schema.ts`, después `npm run db:generate -w @wim/api` y `db:migrate`.
+
+## 11. Decisiones pendientes
 
 1. **Excel de ejemplo:** columnas, cómo se identifica la categoría y el mes.
 2. **Auditoría:** ¿también 2 meses, o más tiempo para lo crítico (cambios de rol, invitaciones)? Recomiendo 1 año para la auditoría y 2 meses para la actividad.

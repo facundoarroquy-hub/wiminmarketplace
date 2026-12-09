@@ -1,5 +1,10 @@
 /**
  * Modelo de datos inicial (borrador). Ver docs/PLAN.md.
+ *
+ * Todas las tablas llevan .enableRLS() sin políticas: Supabase expone el schema public
+ * por su API REST con la publishable key, y así nadie puede leer ni escribir por ahí.
+ * Nuestra API se conecta como dueño de la base y no se ve afectada.
+ * Toda tabla nueva tiene que llevar .enableRLS().
  * Las columnas de market_metrics se completan cuando tengamos el Excel de ejemplo.
  */
 import {
@@ -24,13 +29,14 @@ export const companies = pgTable("companies", {
   active: boolean("active").default(true).notNull(),
   createdBy: uuid("created_by"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull(),
   name: text("name"),
-  passwordHash: text("password_hash").notNull(),
+  /** Null hasta que el usuario define su contraseña (ej. el dueño recién creado). */
+  passwordHash: text("password_hash"),
   role: roleEnum("role").notNull(),
   /** Solo para rol cliente. */
   companyId: uuid("company_id").references(() => companies.id),
@@ -39,7 +45,7 @@ export const users = pgTable("users", {
   status: userStatusEnum("status").default("active").notNull(),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   ...timestamps,
-}, (t) => [uniqueIndex("users_email_uq").on(t.email)]);
+}, (t) => [uniqueIndex("users_email_uq").on(t.email)]).enableRLS();
 
 export const invitations = pgTable("invitations", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -53,7 +59,7 @@ export const invitations = pgTable("invitations", {
   acceptedAt: timestamp("accepted_at", { withTimezone: true }),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
   createdAt: timestamps.createdAt,
-}, (t) => [uniqueIndex("invitations_token_uq").on(t.tokenHash), index("invitations_email_idx").on(t.email)]);
+}, (t) => [uniqueIndex("invitations_token_uq").on(t.tokenHash), index("invitations_email_idx").on(t.email)]).enableRLS();
 
 export const sessions = pgTable("sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -64,7 +70,17 @@ export const sessions = pgTable("sessions", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
   createdAt: timestamps.createdAt,
-}, (t) => [uniqueIndex("sessions_token_uq").on(t.tokenHash), index("sessions_user_idx").on(t.userId)]);
+}, (t) => [uniqueIndex("sessions_token_uq").on(t.tokenHash), index("sessions_user_idx").on(t.userId)]).enableRLS();
+
+/** Links para crear o recuperar la contraseña. Un solo uso, vencen en 1 hora. */
+export const passwordResets = pgTable("password_resets", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  tokenHash: text("token_hash").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamps.createdAt,
+}, (t) => [uniqueIndex("password_resets_token_uq").on(t.tokenHash)]).enableRLS();
 
 /** Categorías de mercado (vienen del Excel). */
 export const marketCategories = pgTable("market_categories", {
@@ -72,7 +88,7 @@ export const marketCategories = pgTable("market_categories", {
   slug: text("slug").notNull(),
   name: text("name").notNull(),
   createdAt: timestamps.createdAt,
-}, (t) => [uniqueIndex("market_categories_slug_uq").on(t.slug)]);
+}, (t) => [uniqueIndex("market_categories_slug_uq").on(t.slug)]).enableRLS();
 
 /** Qué categorías ve cada empresa (las habilita un asesor o superadmin). */
 export const companyCategories = pgTable("company_categories", {
@@ -80,7 +96,7 @@ export const companyCategories = pgTable("company_categories", {
   categoryId: uuid("category_id").references(() => marketCategories.id).notNull(),
   enabledBy: uuid("enabled_by").references(() => users.id).notNull(),
   enabledAt: timestamp("enabled_at", { withTimezone: true }).defaultNow().notNull(),
-}, (t) => [primaryKey({ columns: [t.companyId, t.categoryId] })]);
+}, (t) => [primaryKey({ columns: [t.companyId, t.categoryId] })]).enableRLS();
 
 /** Cada Excel que llega desde Make. Reemplaza todos los datos de su mes (period). */
 export const importBatches = pgTable("import_batches", {
@@ -95,7 +111,7 @@ export const importBatches = pgTable("import_batches", {
   errors: jsonb("errors"),
   createdAt: timestamps.createdAt,
   finishedAt: timestamp("finished_at", { withTimezone: true }),
-});
+}).enableRLS();
 
 /** Métricas de mercado. TODO: columnas definitivas según el Excel. */
 export const marketMetrics = pgTable("market_metrics", {
@@ -106,7 +122,7 @@ export const marketMetrics = pgTable("market_metrics", {
   metric: text("metric").notNull(),
   value: numeric("value"),
   importBatchId: uuid("import_batch_id").references(() => importBatches.id).notNull(),
-}, (t) => [index("market_metrics_period_cat_idx").on(t.period, t.categoryId)]);
+}, (t) => [index("market_metrics_period_cat_idx").on(t.period, t.categoryId)]).enableRLS();
 
 /** Actividad de navegación: secciones, tiempo y acciones. Retención: 2 meses. */
 export const activityEvents = pgTable("activity_events", {
@@ -119,7 +135,7 @@ export const activityEvents = pgTable("activity_events", {
   durationMs: integer("duration_ms"),
   metadata: jsonb("metadata"),
   createdAt: timestamps.createdAt,
-}, (t) => [index("activity_user_created_idx").on(t.userId, t.createdAt), index("activity_created_idx").on(t.createdAt)]);
+}, (t) => [index("activity_user_created_idx").on(t.userId, t.createdAt), index("activity_created_idx").on(t.createdAt)]).enableRLS();
 
 /** Auditoría de cambios: roles, invitaciones, categorías, cargas, logins. */
 export const auditLog = pgTable("audit_log", {
@@ -133,4 +149,4 @@ export const auditLog = pgTable("audit_log", {
   ip: text("ip"),
   userAgent: text("user_agent"),
   createdAt: timestamps.createdAt,
-}, (t) => [index("audit_created_idx").on(t.createdAt), index("audit_entity_idx").on(t.entityType, t.entityId)]);
+}, (t) => [index("audit_created_idx").on(t.createdAt), index("audit_entity_idx").on(t.entityType, t.entityId)]).enableRLS();
