@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CAN_INVITE, type Role } from "@wim/shared";
-import { api, formatDate, roleLabel, type Company, type Invitation } from "../lib/api";
+import { api, formatDate, roleLabel, type Company, type Invitation, plural } from "../lib/api";
 import { useMe } from "../lib/auth";
 import { Alert, ErrorAlert, Badge, Button, Card, Field, PageTitle, Select } from "../components/ui";
 
@@ -64,7 +64,7 @@ export function InvitationsPage() {
           </form>
         </Card>
 
-        <Card label="Pendientes" title={`${invitations.data?.length ?? 0} invitaciones sin aceptar`}>
+        <Card label="Pendientes" title={plural(invitations.data?.length ?? 0, "invitación sin aceptar", "invitaciones sin aceptar")}>
           {act.error && <div className="mb-3"><ErrorAlert error={act.error} /></div>}
           {invitations.isLoading ? (
             <p className="text-text-muted">Cargando…</p>

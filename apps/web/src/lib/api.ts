@@ -93,7 +93,24 @@ export type UserRow = User & {
   createdAt: string;
 };
 
-export type Company = { id: string; name: string; active: boolean; userCount: number; createdAt: string };
+export type Company = { id: string; name: string; active: boolean; userCount: number; categoryCount: number; createdAt: string };
+
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  active: boolean;
+  companyCount: number;
+  createdAt: string;
+};
+
+export type CompanyDetail = {
+  company: { id: string; name: string; active: boolean; createdAt: string };
+  users: { id: string; email: string; name: string | null; status: "active" | "disabled"; lastLoginAt: string | null; createdAt: string }[];
+  categories: { id: string; name: string; slug: string; active: boolean; enabledAt: string; enabledByEmail: string | null }[];
+  invitations: { id: string; email: string; expiresAt: string; createdAt: string }[];
+};
 
 export type Invitation = {
   id: string;
@@ -111,3 +128,5 @@ export const roleLabel: Record<Role, string> = { superadmin: "Superadmin", aseso
 
 export const formatDate = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)) : "—";
+
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

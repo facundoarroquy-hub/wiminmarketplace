@@ -15,6 +15,13 @@
       "when": 1796829619965,
       "tag": "0001_mixed_proudstar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796829996724,
+      "tag": "0002_public_arclight",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, formatDate, type Company } from "../lib/api";
-import { Alert, ErrorAlert, Button, Card, Field, PageTitle } from "../components/ui";
+import { Link } from "react-router";
+import { api, formatDate, type Company, plural } from "../lib/api";
+import { Badge, Button, Card, ErrorAlert, Field, PageTitle } from "../components/ui";
 
 export function CompaniesPage() {
   const qc = useQueryClient();
@@ -30,7 +31,7 @@ export function CompaniesPage() {
             <Button type="submit" disabled={create.isPending}>Crear</Button>
           </form>
         </Card>
-        <Card label="Listado" title={`${companies.data?.length ?? 0} empresas`}>
+        <Card label="Listado" title={plural(companies.data?.length ?? 0, "empresa", "empresas")}>
           {companies.isLoading ? (
             <p className="text-text-muted">Cargando…</p>
           ) : companies.error ? (
@@ -40,11 +41,16 @@ export function CompaniesPage() {
           ) : (
             <ul className="flex flex-col divide-y divide-border-subtle">
               {companies.data.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-3">
-                  <span className="font-semibold">{c.name}</span>
-                  <span className="text-sm text-text-muted">
-                    {c.userCount} {c.userCount === 1 ? "usuario" : "usuarios"} · {formatDate(c.createdAt)}
-                  </span>
+                <li key={c.id}>
+                  <Link to={c.id} className="-mx-2 flex flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 hover:bg-surface-2">
+                    <span className="flex items-center gap-2 font-semibold">
+                      {c.name}
+                      {!c.active && <Badge tone="danger">Desactivada</Badge>}
+                    </span>
+                    <span className="text-sm text-text-muted">
+                      {c.userCount} {c.userCount === 1 ? "usuario" : "usuarios"} · {c.categoryCount} {c.categoryCount === 1 ? "categoría" : "categorías"} · {formatDate(c.createdAt)}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>

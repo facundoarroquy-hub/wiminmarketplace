@@ -152,6 +152,11 @@ export async function invitationRoutes(app: FastifyInstance) {
     const row = await findValidByToken(token);
     if (!row) throw await invalidTokenError(token);
     const inv = row.invitation;
+    if (inv.companyId) {
+      const [company] = await db.select({ active: companies.active, name: companies.name }).from(companies).where(eq(companies.id, inv.companyId)).limit(1);
+      if (company && !company.active)
+        throw badRequest(`La empresa ${company.name} está desactivada, así que por ahora no se pueden crear cuentas nuevas. Contactá a quien te invitó.`, "COMPANY_INACTIVE");
+    }
 
     const user = await db.transaction(async (tx) => {
       const [existing] = await tx.select({ id: users.id }).from(users).where(eq(users.email, inv.email)).limit(1);

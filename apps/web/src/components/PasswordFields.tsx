@@ -1,10 +1,10 @@
-import { Field } from "./ui";
+import { PasswordField } from "./ui";
 
 export function PasswordFields({ password, confirm, onPassword, onConfirm }: { password: string; confirm: string; onPassword: (v: string) => void; onConfirm: (v: string) => void }) {
   return (
     <>
-      <Field label="Contraseña" type="password" autoComplete="new-password" required minLength={10} hint="Mínimo 10 caracteres." value={password} onChange={(e) => onPassword(e.target.value)} />
-      <Field label="Repetí la contraseña" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => onConfirm(e.target.value)} />
+      <PasswordField label="Contraseña" autoComplete="new-password" required minLength={10} hint="Mínimo 10 caracteres." value={password} onChange={(e) => onPassword(e.target.value)} />
+      <PasswordField label="Repetí la contraseña" autoComplete="new-password" required value={confirm} onChange={(e) => onConfirm(e.target.value)} />
     </>
   );
 }

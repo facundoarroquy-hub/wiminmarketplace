@@ -102,8 +102,8 @@ Está definido en `apps/api/src/db/schema.ts`:
 | Fase | Contenido |
 |---|---|
 | **0 · Base** (hecha) | Monorepo, tokens de marca, manual corregido, esqueleto de web y API, borrador del modelo de datos |
-| **1 · Acceso** (hecha, falta Supabase) | Login, sesiones, invitaciones por mail, recuperar contraseña, superadmin dueño (seed), roles, empresas básicas, auditoría de accesos y cambios |
-| **2 · Gestión** | Detalle de empresa con sus usuarios, categorías habilitadas por empresa, editar/desactivar empresas (elevar/quitar superadmin y desactivar usuarios ya están) |
+| **1 · Acceso** (hecha) | Login, sesiones, invitaciones por mail, recuperar contraseña, superadmin dueño (seed), roles, empresas básicas, auditoría de accesos y cambios |
+| **2 · Gestión** (hecha) | Detalle de empresa (usuarios, invitaciones, categorías), renombrar y activar/desactivar empresas (una empresa desactivada bloquea a sus clientes), ABM de categorías con identificador para el Excel, el cliente ve sus categorías habilitadas |
 | **3 · Datos** | Endpoint de carga, escenario de Make, lotes de importación, panel de métricas del cliente (mobile) |
 | **4 · Trazabilidad** | Tracking de secciones, tiempo y acciones; auditoría; panel con gráficos; limpieza a los 2 meses |
 | **5 · Migración** | Specs de la parte de asesores existente y migración al sistema nuevo |

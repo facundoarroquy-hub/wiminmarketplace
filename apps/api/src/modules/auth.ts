@@ -3,14 +3,14 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { loginSchema } from "@wim/shared";
 import { db } from "../db/client";
-import { passwordResets, sessions, users } from "../db/schema";
+import { companies, passwordResets, sessions, users } from "../db/schema";
 import { DAY, fromNow, hashToken, newToken } from "../lib/tokens";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { audit } from "../lib/audit";
 import { HttpError, badRequest, forbidden, unauthorized } from "../lib/errors";
 import { passwordResetMail, sendMail } from "../lib/mail";
 import { env } from "../env";
-import { SESSION_COOKIE, SESSION_DAYS, cookieOptions, requireAuth } from "../plugins/auth";
+import { COMPANY_INACTIVE_MESSAGE, SESSION_COOKIE, SESSION_DAYS, cookieOptions, requireAuth } from "../plugins/auth";
 import { passwordSchema } from "./validation";
 
 export async function createSession(userId: string, ip: string, userAgent: string | undefined) {
@@ -56,6 +56,13 @@ export async function authRoutes(app: FastifyInstance) {
       if (user.status !== "active") {
         await audit(req, { action: "auth.login_blocked_disabled", entityType: "user", entityId: user.id, actorId: null });
         throw forbidden("Tu usuario está desactivado. Si creés que es un error, contactá a tu asesor o al administrador.", "USER_DISABLED");
+      }
+      if (user.role === "cliente" && user.companyId) {
+        const [company] = await db.select({ active: companies.active }).from(companies).where(eq(companies.id, user.companyId)).limit(1);
+        if (company && !company.active) {
+          await audit(req, { action: "auth.login_blocked_company_inactive", entityType: "user", entityId: user.id, actorId: null });
+          throw forbidden(COMPANY_INACTIVE_MESSAGE, "COMPANY_INACTIVE");
+        }
       }
       const token = await createSession(user.id, req.ip, req.headers["user-agent"]);
       reply.setCookie(SESSION_COOKIE, token, cookieOptions);

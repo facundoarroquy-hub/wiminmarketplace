@@ -6,7 +6,7 @@ import { Badge, ErrorAlert, cx } from "./ui";
 import { useLogout, useMe } from "../lib/auth";
 import { roleLabel } from "../lib/api";
 
-export type NavItem = { to: string; label: string };
+export type NavItem = { to: string; label: string; end?: boolean };
 
 export function AppShell({ nav }: { nav: NavItem[] }) {
   const { data: me } = useMe();
@@ -18,7 +18,7 @@ export function AppShell({ nav }: { nav: NavItem[] }) {
     <NavLink
       key={item.to}
       to={item.to}
-      end
+      end={item.end}
       onClick={() => setOpen(false)}
       className={({ isActive }) =>
         cx("rounded-md px-3 py-2 text-sm font-semibold", isActive ? "bg-surface-2 text-text" : "text-text-muted hover:text-text")

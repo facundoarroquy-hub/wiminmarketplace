@@ -18,7 +18,7 @@ const queryClient = new QueryClient({
 });
 
 // Si la sesión venció o el usuario fue desactivado mientras navegaba, se lo manda al login con el motivo.
-const SESSION_CODES = new Set(["SESSION_EXPIRED", "USER_DISABLED"]);
+const SESSION_CODES = new Set(["SESSION_EXPIRED", "USER_DISABLED", "COMPANY_INACTIVE"]);
 setApiErrorListener((err) => {
   if (err.status === 401 && SESSION_CODES.has(err.code)) {
     setLogoutReason(err.message);

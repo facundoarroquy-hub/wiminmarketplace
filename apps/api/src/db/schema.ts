@@ -85,9 +85,13 @@ export const passwordResets = pgTable("password_resets", {
 /** Categorías de mercado (vienen del Excel). */
 export const marketCategories = pgTable("market_categories", {
   id: uuid("id").primaryKey().defaultRandom(),
+  /** Identificador estable: es el que viene en la columna de categoría del Excel. */
   slug: text("slug").notNull(),
   name: text("name").notNull(),
-  createdAt: timestamps.createdAt,
+  description: text("description"),
+  /** Inactiva: no se puede habilitar a nuevas empresas y los clientes dejan de verla. */
+  active: boolean("active").default(true).notNull(),
+  ...timestamps,
 }, (t) => [uniqueIndex("market_categories_slug_uq").on(t.slug)]).enableRLS();
 
 /** Qué categorías ve cada empresa (las habilita un asesor o superadmin). */

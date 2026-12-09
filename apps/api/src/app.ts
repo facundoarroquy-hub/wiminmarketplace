@@ -9,6 +9,8 @@ import { authRoutes } from "./modules/auth";
 import { invitationRoutes } from "./modules/invitations";
 import { userRoutes } from "./modules/users";
 import { companyRoutes } from "./modules/companies";
+import { categoryRoutes } from "./modules/categories";
+import { meRoutes } from "./modules/me";
 
 z.config(z.locales.es());
 
@@ -32,5 +34,7 @@ export function buildApp() {
   app.register(invitationRoutes);
   app.register(userRoutes);
   app.register(companyRoutes);
+  app.register(categoryRoutes);
+  app.register(meRoutes);
   return app;
 }

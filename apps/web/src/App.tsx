@@ -9,12 +9,15 @@ import { UsersPage } from "./routes/UsersPage";
 import { InvitationsPage } from "./routes/InvitationsPage";
 import { CompaniesPage } from "./routes/CompaniesPage";
 import { ClientHome } from "./routes/ClientHome";
+import { CompanyDetailPage } from "./routes/CompanyDetailPage";
+import { CategoriesPage } from "./routes/CategoriesPage";
 import { NotFound } from "./routes/NotFound";
 
 const staffNav = (base: string): NavItem[] => [
   { to: `${base}/usuarios`, label: "Usuarios" },
   { to: `${base}/invitaciones`, label: "Invitaciones" },
   { to: `${base}/empresas`, label: "Empresas" },
+  { to: `${base}/categorias`, label: "Categorías" },
 ];
 
 /** Todos entran por /login; después cada rol va a su sección. */
@@ -41,6 +44,8 @@ export function App() {
           <Route path="usuarios" element={<UsersPage />} />
           <Route path="invitaciones" element={<InvitationsPage />} />
           <Route path="empresas" element={<CompaniesPage />} />
+          <Route path="empresas/:id" element={<CompanyDetailPage />} />
+          <Route path="categorias" element={<CategoriesPage />} />
         </Route>
       ))}
 
@@ -48,7 +53,7 @@ export function App() {
         path="/cliente"
         element={
           <RequireRole roles={["cliente"]}>
-            <AppShell nav={[{ to: "/cliente", label: "Mercado" }]} />
+            <AppShell nav={[{ to: "/cliente", label: "Mercado", end: true }]} />
           </RequireRole>
         }
       >

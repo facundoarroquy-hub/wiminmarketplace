@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5173,
     // Igual que en producción (rewrite de Vercel): /api/* va a la API sin el prefijo.
     proxy: {
-      "/api": { target: "http://localhost:3000", rewrite: (p) => p.replace(/^\/api/, "") },
+      "/api": { target: process.env.API_PROXY_TARGET ?? "http://localhost:3000", rewrite: (p) => p.replace(/^\/api/, "") },
     },
   },
 });
