@@ -1,0 +1,155 @@
+/*
+ * WIM · Design tokens
+ * Fuente única de verdad para colores, tipografía y radios.
+ * La usan apps/web y el manual de marca (brand/manual.html).
+ *
+ * Uso (Tailwind v4):
+ *   @import "tailwindcss";
+ *   @import "@wim/tokens/theme.css";
+ *
+ * Modo oscuro = identidad por defecto de la marca.
+ * Modo claro  = se activa con <html data-theme="light">.
+ */
+
+/* ---------- Paleta base (no cambia entre modos) ---------- */
+:root {
+  --wim-amarillo: #ffd60a;
+  --wim-azul-electrico: #3d5afe;
+  --wim-azul-claro: #7d8bff;
+  --wim-azul-borde: #2c3c9c;
+  --wim-azul-panel: #0b1440;
+  --wim-azul-noche: #05071a;
+  --wim-gris-azulado: #a9b1d6;
+  --wim-blanco: #ffffff;
+  /* Colores propios del logo: no usar en UI, solo referencia */
+  --wim-logo-gris: #dad8d9;
+  --wim-logo-azul: #1131d4;
+}
+
+/* ---------- Tokens semánticos · modo oscuro (default) ---------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #05071a;
+  --surface: #0b1440;
+  --surface-2: #111c55;
+  --border: #2c3c9c;
+  --border-subtle: #1a2566;
+
+  --text: #ffffff;
+  --text-muted: #a9b1d6;
+  --label: #7d8bff;
+
+  --primary: #3d5afe;
+  --primary-hover: #5470ff;
+  --on-primary: #ffffff;
+
+  --accent: #ffd60a;
+  --accent-hover: #ffe04d;
+  --on-accent: #05071a;
+  --accent-text: #ffd60a; /* títulos y énfasis */
+  --accent-surface: #1d1d12; /* fondo "WIM TIP" */
+
+  --success: #2ed47a;
+  --warning: #ff9f1c;
+  --danger: #ff5a6e;
+  --info: #7d8bff;
+
+  --focus: #ffd60a;
+}
+
+/* ---------- Tokens semánticos · modo claro ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f6ff;
+  --surface: #ffffff;
+  --surface-2: #eef1ff;
+  --border: #c9d0f5;
+  --border-subtle: #e2e6fb;
+
+  --text: #05071a;
+  --text-muted: #4a5480;
+  --label: #2c3c9c;
+
+  --primary: #3d5afe;
+  --primary-hover: #2c47e6;
+  --on-primary: #ffffff;
+
+  --accent: #ffd60a;
+  --accent-hover: #f5c800;
+  --on-accent: #05071a;
+  /* El amarillo no tiene contraste sobre blanco: en claro los títulos van en azul noche
+     y el amarillo se usa como fondo/subrayado, nunca como color de texto. */
+  --accent-text: #05071a;
+  --accent-surface: #fff8d1;
+
+  --success: #12a150;
+  --warning: #d97706;
+  --danger: #e0334a;
+  --info: #3d5afe;
+
+  --focus: #3d5afe;
+}
+
+/* ---------- Integración con Tailwind v4 ---------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-label: var(--label);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-surface: var(--accent-surface);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-focus: var(--focus);
+
+  /* Paleta para gráficos (orden de uso) */
+  --color-chart-1: #3d5afe;
+  --color-chart-2: #ffd60a;
+  --color-chart-3: #7d8bff;
+  --color-chart-4: #22d3ee;
+  --color-chart-5: #ff7a59;
+  --color-chart-6: #a78bfa;
+
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+/* Variante dark: para Tailwind: `dark:` responde a data-theme="dark" */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Base ---------- */
+html {
+  font-family: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-feature-settings: "tnum" 1, "cv11" 1; /* números tabulares: métricas alineadas */
+}
+
+/* Fondo de marca (degradé con halo azul). Solo en modo oscuro. */
+.wim-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(120% 60% at 70% 115%, rgb(46 92 220 / 0.55) 0%, rgb(11 20 64 / 0.6) 40%, transparent 70%);
+  background-attachment: fixed;
+}
+[data-theme="light"] .wim-bg {
+  background-image: radial-gradient(120% 60% at 70% 115%, rgb(61 90 254 / 0.12) 0%, transparent 65%);
+}

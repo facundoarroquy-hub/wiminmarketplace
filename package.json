@@ -1,0 +1,18 @@
+{
+  "name": "wim",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "npm run dev -w @wim/web",
+    "dev:api": "npm run dev -w @wim/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "brand:pdf": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless --no-pdf-header-footer --allow-file-access-from-files --print-to-pdf=brand/WIM_Manual_de_marca.pdf \"file://$PWD/brand/manual.html\""
+  }
+}

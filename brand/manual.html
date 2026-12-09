@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<title>Manual de marca · WIM</title>
+<!-- Fuente editable del manual. Exportar a PDF: npm run brand:pdf (desde la raíz) -->
+<link rel="stylesheet" href="../packages/tokens/theme.css" />
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/inter/index.css" />
+<style>
+  @page { size: 1456px 819px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #05071a; }
+  body { font-family: "Inter Variable", Arial, sans-serif; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { position: relative; width: 1456px; height: 819px; overflow: hidden; padding: 40px 54px; page-break-after: always;
+    background: #05071a url("assets/fondo-degrade.jpg") center/cover no-repeat; }
+  .crumb { font-size: 15px; font-weight: 700; color: #7d8bff; letter-spacing: .02em; text-transform: uppercase; }
+  h1 { margin: 34px 0 0; font-size: 46px; line-height: 1.1; font-weight: 700; color: #ffd60a; letter-spacing: -.01em; }
+  .sub { margin-top: 16px; font-size: 21px; color: #a9b1d6; }
+  .foot { position: absolute; left: 54px; right: 54px; bottom: 28px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #a9b1d6; letter-spacing: .03em; }
+  .foot .r { display: flex; align-items: center; gap: 40px; }
+  .foot img { height: 34px; }
+  .label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #7d8bff; }
+  .card { border: 1px solid #2c3c9c; background: rgb(11 20 64 / .92); border-radius: 18px; padding: 24px; }
+  .grid { display: grid; gap: 22px; }
+  p, li { font-size: 19px; line-height: 1.45; margin: 0; }
+  .muted { color: #a9b1d6; }
+  .y { color: #ffd60a; }
+  ul { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+  .sw { height: 84px; border-radius: 10px; border: 1px solid #2c3c9c; }
+  .swname { margin-top: 14px; font-size: 19px; font-weight: 700; }
+  .swname span { margin-left: 8px; font-weight: 600; font-feature-settings: "tnum"; }
+  .swuse { margin-top: 6px; font-size: 16px; color: #a9b1d6; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; font-feature-settings: "tnum"; }
+  th { background: #3d5afe; text-align: left; padding: 16px 14px; font-weight: 700; }
+  td { padding: 16px 14px; border: 1px solid #2c3c9c; background: rgb(5 7 26 / .7); }
+  td.n, th.n { text-align: right; }
+  .light { background: #f4f6ff; color: #05071a; border-radius: 18px; padding: 26px; border: 1px solid #c9d0f5; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 01 · Portada -->
+<section class="slide">
+  <img src="assets/logo-sobre-oscuro.png" alt="WIM" style="height:56px" />
+  <h1 style="margin-top:90px;font-size:64px">Manual de marca</h1>
+  <p class="sub" style="font-size:24px">Identidad visual de WIM para presentaciones, reportes y la plataforma web.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:70px;max-width:1100px">
+    <div class="card">
+      <div class="label">Look &amp; feel</div>
+      <p style="margin-top:14px"><b>Profesional, analítico y tecnológico.</b></p>
+      <p class="muted" style="margin-top:10px">Fondo oscuro y contraste alto. El azul eléctrico ordena la información; el amarillo marca lo que hay que decidir.</p>
+    </div>
+    <div class="card">
+      <div class="label">Contenido</div>
+      <div class="muted" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:18px"><span>02 Colores</span><span>06 Bloques</span><span>03 Logo</span><span>07 Plataforma web</span><span>04 Fondo</span><span>08 Plantilla</span><span>05 Tipografía</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>01</span></div></div>
+</section>
+
+<!-- 02 · Paleta -->
+<section class="slide">
+  <div class="crumb">WIM / Paleta</div>
+  <h1>Colores de marca</h1>
+  <p class="sub">Ocho colores base. Cada uno tiene una función: no se intercambian.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:40px;row-gap:34px">
+    <div><div class="sw" style="background:#ffd60a"></div><div class="swname">Amarillo<span>#FFD60A</span></div><div class="swuse">Énfasis, títulos y acción principal</div></div>
+    <div><div class="sw" style="background:#3d5afe"></div><div class="swname">Azul eléctrico<span>#3D5AFE</span></div><div class="swuse">Tablas, procesos y links</div></div>
+    <div><div class="sw" style="background:#ffffff"></div><div class="swname">Blanco<span>#FFFFFF</span></div><div class="swuse">Texto principal</div></div>
+    <div><div class="sw" style="background:#0b1440"></div><div class="swname">Azul panel<span>#0B1440</span></div><div class="swuse">Tarjetas y paneles</div></div>
+    <div><div class="sw" style="background:#7d8bff"></div><div class="swname">Azul claro<span>#7D8BFF</span></div><div class="swuse">Etiquetas de sección</div></div>
+    <div><div class="sw" style="background:#a9b1d6"></div><div class="swname">Gris azulado<span>#A9B1D6</span></div><div class="swuse">Texto secundario</div></div>
+    <div><div class="sw" style="background:#2c3c9c"></div><div class="swname">Azul borde<span>#2C3C9C</span></div><div class="swuse">Bordes y divisores</div></div>
+    <div><div class="sw" style="background:#05071a"></div><div class="swname">Azul noche<span>#05071A</span></div><div class="swuse">Fondo base</div></div>
+  </div>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>02</span><img src="assets/logo-sobre-oscuro.png" alt="" /></div></div>
+</section>
+
+<!-- 03 · Logo -->
+<section class="slide">
+  <div class="crumb">WIM / Logo</div>
+  <h1>Logo y versiones</h1>
+  <p class="sub">Usar siempre los archivos de <b>brand/assets</b>. No redibujar, deformar, recolorear ni agregar sombras.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr 0.8fr;margin-top:40px">
+    <div class="card" style="display:grid;place-items:center;height:220px;background:#05071a"><img src="assets/logo-sobre-oscuro.png" style="height:96px" alt="" /></div>
+    <div class="light" style="display:grid;place-items:center;height:220px"><img src="assets/logo-sobre-claro.png" style="height:96px" alt="" /></div>
+    <div class="card" style="display:flex;align-items:center;justify-content:space-around;height:220px">
+      <img src="assets/favicon-180.png" style="height:96px;border-radius:20px;border:1px solid #2c3c9c" alt="" />
+      <img src="assets/isotipo-sobre-oscuro.png" style="height:44px" alt="" />
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr 0.8fr;margin-top:14px">
+    <p class="muted">Sobre fondos oscuros: logo gris claro <b>#DAD8D9</b> con punto azul <b>#1131D4</b>.</p>
+    <p class="muted">Sobre fondos claros: la misma forma en azul noche <b>#05071A</b>. El punto no cambia.</p>
+    <p class="muted">Isotipo solo (sin "win in marketplace"): favicon, app y espacios chicos.</p>
+  </div>
+  <div class="card" style="margin-top:28px">
+    <ul>
+      <li><b>Espacio libre:</b> alrededor del logo, como mínimo la altura del punto azul.</li>
+      <li><b>Tamaño mínimo:</b> 120 px de ancho con la frase; por debajo de eso, usar el isotipo (mínimo 24 px).</li>
+      <li><b>Ubicación:</b> en la portada, arriba a la izquierda; en las slides internas, abajo a la derecha; en la web, en el header a la izquierda.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>03</span><img src="assets/logo-sobre-oscuro.png" alt="" /></div></div>
+</section>
+
+<!-- 04 · Fondo -->
+<section class="slide">
+  <div class="crumb">WIM / Fondo</div>
+  <h1>El fondo es parte de la marca</h1>
+  <p class="sub">Azul casi negro arriba y un halo azul que sube desde abajo a la derecha.</p>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr;margin-top:40px;align-items:start">
+    <img src="assets/fondo-degrade.jpg" alt="" style="width:100%;border-radius:18px;border:1px solid #2c3c9c" />
+    <div class="card">
+      <ul>
+        <li><b>Presentaciones:</b> usar la imagen <b>fondo-degrade.jpg</b> a pantalla completa. No reemplazarla por un degradé lineal.</li>
+        <li><b>Web:</b> la clase <b>.wim-bg</b> reproduce el halo con CSS, para que cargue rápido y se adapte a cualquier pantalla.</li>
+        <li><b>Modo claro:</b> fondo <b>#F4F6FF</b> con un halo azul muy suave.</li>
+        <li>No poner fotos ni texturas encima del fondo. El contenido va sobre paneles.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>04</span><img src="assets/logo-sobre-oscuro.png" alt="" /></div></div>
+</section>
+
+<!-- 05 · Tipografía -->
+<section class="slide">
+  <div class="crumb">WIM / Tipografía</div>
+  <h1>Jerarquía tipográfica</h1>
+  <p class="sub">Inter en todos los formatos. Si no está instalada (Office, Google Slides), se usa Arial.</p>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-top:40px;align-items:start">
+    <div>
+      <div style="font-size:44px;font-weight:700"><span class="y">Diagnóstico</span> · Resultados del mes</div>
+      <div style="font-size:22px;color:#a9b1d6;margin-top:18px">Subtítulo explicativo en gris azulado.</div>
+      <div class="label" style="margin-top:34px">Etiqueta de sección</div>
+      <div style="font-size:20px;margin-top:14px">Texto de análisis en blanco. Frases cortas y claras.</div>
+      <div style="font-size:44px;font-weight:700;margin-top:30px;font-feature-settings:'tnum'">$ 12.480.000 <span style="font-size:20px;color:#2ed47a">▲ 24,8%</span></div>
+      <div class="muted" style="font-size:16px;margin-top:6px">Las cifras usan números tabulares para que se alineen en tablas.</div>
+    </div>
+    <table>
+      <tr><th>Elemento</th><th class="n">Slides</th><th class="n">Web</th></tr>
+      <tr><td>Título · Bold</td><td class="n">30–36 pt</td><td class="n">28–36 px</td></tr>
+      <tr><td>Subtítulo · Regular</td><td class="n">16–20 pt</td><td class="n">18–20 px</td></tr>
+      <tr><td>Cuerpo · Regular</td><td class="n">16–20 pt</td><td class="n">15–16 px</td></tr>
+      <tr><td>Etiqueta · Bold, mayúsculas</td><td class="n">10–13 pt</td><td class="n">12–13 px</td></tr>
+      <tr><td>KPI · Bold</td><td class="n">32–44 pt</td><td class="n">28–40 px</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>05</span><img src="assets/logo-sobre-oscuro.png" alt="" /></div></div>
+</section>
+
+<!-- 06 · Bloques -->
+<section class="slide">
+  <div class="crumb">WIM / Componentes</div>
+  <h1>Sistema de bloques</h1>
+  <p class="sub">El borde dice qué función cumple cada bloque.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:40px">
+    <div class="card" style="height:190px"><div class="y" style="font-size:22px;font-weight:700">DATO / INFORMACIÓN</div><p style="margin-top:16px">Panel azul oscuro con borde azul continuo.</p></div>
+    <div class="card" style="height:190px;border:2px dashed #7d8bff;background:#0e1650"><div style="font-size:22px;font-weight:700;color:#7d8bff">DATO A COMPLETAR</div><p style="margin-top:16px">Borde azul claro punteado.</p></div>
+    <div class="card" style="height:190px;border:2px dashed #ffd60a;background:#121524"><div class="y" style="font-size:22px;font-weight:700">TU LECTURA</div><p style="margin-top:16px">Borde amarillo punteado.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:22px">
+    <div class="card" style="height:190px;border:2px solid #ffd60a;background:#1d1d12"><div class="y" style="font-size:22px;font-weight:700">WIM TIP</div><p style="margin-top:16px">Consejo o acción: borde amarillo continuo.</p></div>
+    <div class="card" style="height:190px;border:2px dashed #6b7299;background:#0a0f33"><div style="font-size:22px;font-weight:700;color:#a9b1d6">[PEGAR SCREENSHOT]</div><p style="margin-top:16px">Evidencia: borde gris punteado.</p></div>
+  </div>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>06</span><img src="assets/logo-sobre-oscuro.png" alt="" /></div></div>
+</section>
+
+<!-- 07 · Plataforma web -->
+<section class="slide">
+  <div class="crumb">WIM / Plataforma web</div>
+  <h1>Interfaz: modo oscuro y claro</h1>
+  <p class="sub">El modo oscuro es la identidad por defecto. Los colores salen de <b>packages/tokens/theme.css</b>.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:36px">
+    <div class="card" style="background:#05071a">
+      <div class="label">Modo oscuro</div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <span class="chip" style="background:#ffd60a;color:#05071a">Acción principal</span>
+        <span class="chip" style="background:#3d5afe">Secundaria</span>
+        <span class="chip" style="border:1px solid #2c3c9c;color:#a9b1d6">Neutra</span>
+      </div>
+      <p class="muted" style="margin-top:16px;font-size:16px">Títulos en amarillo, texto en blanco, paneles #0B1440.</p>
+    </div>
+    <div class="light">
+      <div class="label" style="color:#2c3c9c">Modo claro</div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <span class="chip" style="background:#ffd60a;color:#05071a">Acción principal</span>
+        <span class="chip" style="background:#3d5afe;color:#fff">Secundaria</span>
+        <span class="chip" style="border:1px solid #c9d0f5;color:#4a5480">Neutra</span>
+      </div>
+      <p style="margin-top:16px;font-size:16px;color:#4a5480">El amarillo nunca va como texto sobre blanco: se usa de fondo o subrayado. Los títulos van en azul noche.</p>
+    </div>
+    <div class="card">
+      <div class="label">Estados</div>
+      <div style="margin-top:16px;display:grid;gap:10px;font-size:17px">
+        <div><span class="chip" style="background:#2ed47a22;color:#2ed47a">● Éxito #2ED47A</span></div>
+        <div><span class="chip" style="background:#ff9f1c22;color:#ff9f1c">● Alerta #FF9F1C</span></div>
+        <div><span class="chip" style="background:#ff5a6e22;color:#ff5a6e">● Error #FF5A6E</span></div>
+      </div>
+      <p class="muted" style="margin-top:12px;font-size:15px">La alerta es naranja, para no confundirla con el amarillo de marca.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px;display:flex;align-items:center;gap:28px">
+    <div class="label" style="white-space:nowrap">Gráficos · orden</div>
+    <div style="display:flex;gap:10px;flex:1">
+      <div class="sw" style="flex:1;height:46px;background:#3d5afe"></div><div class="sw" style="flex:1;height:46px;background:#ffd60a"></div>
+      <div class="sw" style="flex:1;height:46px;background:#7d8bff"></div><div class="sw" style="flex:1;height:46px;background:#22d3ee"></div>
+      <div class="sw" style="flex:1;height:46px;background:#ff7a59"></div><div class="sw" style="flex:1;height:46px;background:#a78bfa"></div>
+    </div>
+    <p class="muted" style="font-size:15px;max-width:330px">La serie más importante va en azul eléctrico; el amarillo resalta la comparación clave.</p>
+  </div>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>07</span><img src="assets/logo-sobre-oscuro.png" alt="" /></div></div>
+</section>
+
+<!-- 08 · Plantilla -->
+<section class="slide">
+  <div class="crumb">WIM / Plantilla</div>
+  <h1>Ejemplo · análisis de resultados</h1>
+  <p class="sub">Slide modelo para duplicar y adaptar a cada cliente.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card"><div class="label">Facturación</div><div style="font-size:44px;font-weight:700;margin-top:14px;font-feature-settings:'tnum'">$ 12,5 M</div></div>
+    <div class="card"><div class="label">Conversión</div><div style="font-size:44px;font-weight:700;margin-top:14px;font-feature-settings:'tnum'">1,2%</div></div>
+    <div class="card"><div class="label">Share</div><div style="font-size:44px;font-weight:700;margin-top:14px;font-feature-settings:'tnum'">8,4%</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:22px;align-items:start">
+    <table>
+      <tr><th>Métrica</th><th class="n">Actual</th><th class="n">Anterior</th></tr>
+      <tr><td>Ventas</td><td class="n">$ 12,5 M</td><td class="n">$ 10,0 M</td></tr>
+      <tr><td>Conversión</td><td class="n">1,2%</td><td class="n">1,0%</td></tr>
+      <tr><td>Share</td><td class="n">8,4%</td><td class="n">7,9%</td></tr>
+    </table>
+    <div class="card" style="border:2px solid #ffd60a;background:#1d1d12;height:100%">
+      <div class="y" style="font-size:22px;font-weight:700">WIM TIP · PRÓXIMA ACCIÓN</div>
+      <p style="margin-top:16px">Dato → lectura → hipótesis → acción → KPI → plazo.</p>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:20px;font-size:16px">Datos de ejemplo. Formato de números: <b>$ 12,5 M</b> (espacio después de $, coma decimal, M para millones).</p>
+  <div class="foot"><span>MANUAL DE IDENTIDAD VISUAL · USO INTERNO</span><div class="r"><span>08</span><img src="assets/logo-sobre-oscuro.png" alt="" /></div></div>
+</section>
+
+</body>
+</html>
