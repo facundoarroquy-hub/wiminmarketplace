@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { WakeGate, markApiAsleep } from "./components/WakeGate";
 import { ApiError, setApiErrorListener } from "./lib/api";
 import { setLogoutReason } from "./lib/session";
 import "./index.css";
@@ -20,6 +21,11 @@ const queryClient = new QueryClient({
 // Si la sesión venció o el usuario fue desactivado mientras navegaba, se lo manda al login con el motivo.
 const SESSION_CODES = new Set(["SESSION_EXPIRED", "USER_DISABLED", "COMPANY_INACTIVE"]);
 setApiErrorListener((err) => {
+  // Servidor dormido o reiniciándose: pantalla de carga hasta que vuelva y después se reintenta todo.
+  if ([502, 503, 504].includes(err.status) || err.code === "NETWORK_ERROR" || err.code === "BAD_GATEWAY") {
+    markApiAsleep();
+    return;
+  }
   if (err.status === 401 && SESSION_CODES.has(err.code)) {
     setLogoutReason(err.message);
     queryClient.setQueryData(["me"], null);
@@ -30,9 +36,11 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <WakeGate onAwake={() => queryClient.invalidateQueries()}>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </WakeGate>
       </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>,
