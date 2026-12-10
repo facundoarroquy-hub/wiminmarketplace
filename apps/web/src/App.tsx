@@ -13,6 +13,7 @@ import { ImportsPage } from "./routes/ImportsPage";
 import { CompanyDetailPage } from "./routes/CompanyDetailPage";
 import { CategoriesPage } from "./routes/CategoriesPage";
 import { NotFound } from "./routes/NotFound";
+import { PricesPage } from "./routes/PricesPage";
 
 const staffNav = (base: string): NavItem[] => [
   { to: `${base}/mercado`, label: "Mercado" },
@@ -58,11 +59,12 @@ export function App() {
         path="/cliente"
         element={
           <RequireRole roles={["cliente"]}>
-            <AppShell nav={[{ to: "/cliente", label: "Mercado", end: true }]} />
+            <AppShell nav={[{ to: "/cliente", label: "Mercado", end: true }, { to: "/cliente/precios", label: "Precios" }]} />
           </RequireRole>
         }
       >
         <Route index element={<MarketPage />} />
+        <Route path="precios" element={<PricesPage />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

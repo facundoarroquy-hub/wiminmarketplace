@@ -13,7 +13,7 @@ wiminmarketplace/
 │   ├── tokens/    theme.css: colores, tipografía, modo claro/oscuro. Lo usan la web y el manual (y se puede importar en la landing).
 │   └── shared/    Roles, permisos y validaciones (zod) que comparten web y api.
 ├── brand/         Manual de marca (manual.html → PDF) y assets del logo.
-└── docs/          Este plan y las specs de cada módulo (docs/specs/).
+└── docs/          Este plan y las specs de cada módulo (docs/specs/). Monitor de precios: docs/specs/monitor-precios.md.
 ```
 
 Comandos (desde la raíz, con npm workspaces):

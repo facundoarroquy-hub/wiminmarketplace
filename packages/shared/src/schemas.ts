@@ -25,3 +25,10 @@ export const activityEventSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 export type InvitationInput = z.infer<typeof invitationSchema>;
 export type ActivityEventInput = z.infer<typeof activityEventSchema>;
+
+/** Producto que el asesor carga para un cliente (monitor de precios). */
+export const trackedProductSchema = z.object({
+  title: z.string().trim().min(2, "El título tiene que tener al menos 2 caracteres.").max(200),
+  url: z.string().trim().min(1, "Pegá el link de la publicación.").max(2000),
+});
+export type TrackedProductInput = z.infer<typeof trackedProductSchema>;

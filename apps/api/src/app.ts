@@ -13,6 +13,7 @@ import { categoryRoutes } from "./modules/categories";
 import { meRoutes } from "./modules/me";
 import { importRoutes } from "./modules/imports";
 import { marketRoutes } from "./modules/market";
+import { productRoutes } from "./modules/products";
 
 z.config(z.locales.es());
 
@@ -40,5 +41,6 @@ export function buildApp() {
   app.register(meRoutes);
   app.register(importRoutes);
   app.register(marketRoutes);
+  app.register(productRoutes);
   return app;
 }

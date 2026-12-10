@@ -36,6 +36,13 @@
       "when": 1796831262497,
       "tag": "0004_drop_market_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796861230197,
+      "tag": "0005_tracked_products",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, formatDate, type Category, type CompanyDetail } from "../lib/api";
 import { Alert, Badge, Button, Card, ErrorAlert, Field, PageTitle } from "../components/ui";
+import { ProductsCard } from "../components/ProductsCard";
 
 export function CompanyDetailPage() {
   const { id = "" } = useParams();
@@ -37,6 +38,7 @@ export function CompanyDetailPage() {
           <InviteCard companyId={company.id} active={company.active} invitations={invitations} onChange={refresh} />
         </div>
       </div>
+      <ProductsCard companyId={company.id} />
     </div>
   );
 }

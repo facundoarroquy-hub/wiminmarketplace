@@ -207,3 +207,36 @@ export const fmt = {
   moneyShort: (n: number | null) => (n === null ? "—" : Math.abs(n) >= 1e6 ? `$ ${nf1.format(n / 1e6)} M` : `$ ${nf.format(n)}`),
   pct: (n: number | null) => (n === null ? "—" : `${nf2.format(n)} %`),
 };
+
+export type TrackedProduct = {
+  id: string;
+  title: string;
+  url: string;
+  meliId: string;
+  meliIdType: "item" | "user_product" | "catalog_product";
+  active: boolean;
+  price: number | null;
+  currency: string | null;
+  priceSource: "test" | "meli" | null;
+  status: "pending" | "ok" | "error";
+  lastError: string | null;
+  checkedAt: string | null;
+  createdAt: string;
+};
+
+export type ClientProduct = Pick<TrackedProduct, "id" | "title" | "url" | "price" | "currency" | "priceSource" | "checkedAt">;
+
+/** "hace 5 min", "hace 3 h", "hace 2 días". */
+export const timeAgo = (iso: string | null) => {
+  if (!iso) return "sin consultar todavía";
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 1) return "recién";
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `hace ${h} h`;
+  const d = Math.round(h / 24);
+  return `hace ${d} ${d === 1 ? "día" : "días"}`;
+};
+
+export const formatPrice = (price: number | null, currency: string | null) =>
+  price === null ? "—" : `${currency && currency !== "ARS" ? `${currency} ` : "$ "}${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(price)}`;

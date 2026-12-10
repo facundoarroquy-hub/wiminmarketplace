@@ -12,12 +12,11 @@
  */
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import multipart from "@fastify/multipart";
-import { timingSafeEqual, createHash } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { importBatches, marketCategories, marketRankings, marketSummaries, users } from "../db/schema";
-import { env } from "../env";
 import { audit } from "../lib/audit";
+import { apiKeyOk } from "../lib/api-key";
 import { parseWorkbook } from "../lib/excel";
 import { badRequest, unauthorized } from "../lib/errors";
 import { requireRole } from "../plugins/auth";
@@ -25,13 +24,6 @@ import { slugify } from "./categories";
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const XLSX_TYPES = ["application/octet-stream", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"];
-
-function apiKeyOk(given: unknown) {
-  if (typeof given !== "string" || !given) return false;
-  const a = createHash("sha256").update(given).digest();
-  const b = createHash("sha256").update(env.INGEST_API_KEY).digest();
-  return timingSafeEqual(a, b);
-}
 
 /** Saca el archivo de la request, venga como multipart o crudo. */
 async function readUpload(req: FastifyRequest): Promise<{ buffer: Buffer; fileName: string | null }> {

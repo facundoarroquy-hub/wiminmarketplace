@@ -10,6 +10,7 @@ import {
   pgTable, pgEnum, uuid, text, timestamp, boolean, integer, bigserial, jsonb, date,
   primaryKey, index, uniqueIndex, doublePrecision,
 } from "drizzle-orm/pg-core";
+import { MELI_ID_TYPES } from "@wim/shared";
 
 export const roleEnum = pgEnum("role", ["superadmin", "asesor", "cliente"]);
 export const userStatusEnum = pgEnum("user_status", ["active", "disabled"]);
@@ -166,6 +167,33 @@ export const marketRankings = pgTable("market_rankings", {
   data: jsonb("data").$type<Record<string, string | number | boolean | null>>().notNull(),
   importBatchId: uuid("import_batch_id").references(() => importBatches.id).notNull(),
 }, (t) => [index("market_rankings_lookup_idx").on(t.categoryId, t.period, t.type, t.rank)]).enableRLS();
+
+export const meliIdTypeEnum = pgEnum("meli_id_type", MELI_ID_TYPES);
+export const priceStatusEnum = pgEnum("price_status", ["pending", "ok", "error"]);
+export const priceSourceEnum = pgEnum("price_source", ["test", "meli"]);
+
+/**
+ * Monitor de precios (docs/specs/monitor-precios.md): publicaciones de Mercado Libre que el asesor
+ * carga para una empresa. Make consulta el precio y lo devuelve; se guarda solo el último.
+ */
+export const trackedProducts = pgTable("tracked_products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  companyId: uuid("company_id").references(() => companies.id).notNull(),
+  title: text("title").notNull(),
+  url: text("url").notNull(),
+  meliId: text("meli_id").notNull(),
+  meliIdType: meliIdTypeEnum("meli_id_type").notNull(),
+  active: boolean("active").default(true).notNull(),
+  price: doublePrecision("price"),
+  currency: text("currency"),
+  priceSource: priceSourceEnum("price_source"),
+  status: priceStatusEnum("status").default("pending").notNull(),
+  /** Motivo del último error, para que lo vea el asesor. */
+  lastError: text("last_error"),
+  checkedAt: timestamp("checked_at", { withTimezone: true }),
+  createdBy: uuid("created_by").references(() => users.id),
+  ...timestamps,
+}, (t) => [uniqueIndex("tracked_products_company_meli_uq").on(t.companyId, t.meliId)]).enableRLS();
 
 /** Actividad de navegación: secciones, tiempo y acciones. Retención: 2 meses. */
 export const activityEvents = pgTable("activity_events", {
