@@ -1,6 +1,6 @@
 # Escenario de Make: monitor de precios (modo prueba)
 
-Guía para armar el escenario a mano en Make. Spec general: [monitor-precios.md](monitor-precios.md).
+Guía para armar el escenario a mano en Make. Copia exportada: [../make/monitor-precios.blueprint.json](../make/monitor-precios.blueprint.json) (para importarla: Make → Create scenario → ⋯ → Import blueprint, y reemplazar `PEGAR_INGEST_API_KEY` en los módulos 2 y 4). Spec general: [monitor-precios.md](monitor-precios.md).
 
 Mientras Mercado Libre no apruebe la app, el escenario manda **precios de prueba** (`source: "test"`) y el cliente los ve marcados como tales. Cuando llegue el token, solo se reemplaza el módulo 4 (ver "Pasar a precios reales").
 
