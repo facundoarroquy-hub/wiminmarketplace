@@ -54,6 +54,9 @@ Make (header `x-api-key` = `INGEST_API_KEY`, la misma de los Excel):
 
 ## Escenario de Make
 
+Guía paso a paso para armarlo: [monitor-precios-make.md](monitor-precios-make.md).
+
+
 1. **Despertar la API:** `GET https://wim-api.onrender.com/health`, con el timeout en el máximo y un reintento. Render Free tarda cerca de 1 minuto en levantar.
 2. `GET /ingest/products`.
 3. Por cada producto:
