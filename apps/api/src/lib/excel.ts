@@ -100,14 +100,45 @@ function cellText(cell: ExcelJS.Cell): string {
 
 const EMPTY = new Set(["", "-", "—", "n/a", "s/d"]);
 
-/** "$ 64100000" · "10,251,100,000" · "832259.06" · "-5" → número. Vacío o "-" → null. undefined = no es número. */
+/**
+ * "$ 64100000" · "10,251,100,000" · "832259.06" · "-5" → número. Vacío o "-" → null. undefined = no es número.
+ * También formato argentino: "4.828.600.000" · "59.233" (miles) · "1.234,56" · "832,5" (coma decimal).
+ * Un solo separador seguido de exactamente 3 dígitos ("59.233", "1,500") se toma como separador de miles.
+ */
 export function parseNumber(raw: string): number | null | undefined {
   const s = raw.trim();
   if (EMPTY.has(s.toLowerCase())) return null;
-  const cleaned = s.replace(/[$%\s]/g, "").replace(/,/g, "");
-  if (!/^[-+]?\d+(\.\d+)?$/.test(cleaned)) return undefined;
-  return Number(cleaned);
+  let c = s.replace(/[$%\s]/g, "");
+  const sign = /^[-+]/.test(c) ? c[0] : "";
+  if (sign) c = c.slice(1);
+  if (!/^\d[\d.,]*$/.test(c) || /[.,]$/.test(c)) return undefined;
+
+  const hasDot = c.includes("."), hasComma = c.includes(",");
+  let normalized: string;
+  if (hasDot && hasComma) {
+    // El último separador es el decimal; el otro, de miles.
+    const dec = c.lastIndexOf(".") > c.lastIndexOf(",") ? "." : ",";
+    const thou = dec === "." ? "," : ".";
+    const [int = "", frac = "", ...rest] = c.split(dec);
+    if (rest.length || frac.includes(thou) || !isGrouped(int, thou)) return undefined;
+    normalized = `${int.split(thou).join("")}.${frac}`;
+  } else if (hasDot || hasComma) {
+    const sep = hasDot ? "." : ",";
+    if (isGrouped(c, sep)) normalized = c.split(sep).join("");
+    else if (c.split(sep).length === 2) normalized = c.replace(sep, ".");
+    else return undefined;
+  } else {
+    normalized = c;
+  }
+  return Number(sign + normalized);
 }
+
+/** "4.828.600.000" con sep "." → true: grupos de 3 dígitos después del primero. */
+const isGrouped = (s: string, sep: string) => {
+  if (!s.includes(sep)) return /^\d+$/.test(s);
+  const [first = "", ...groups] = s.split(sep);
+  return /^\d{1,3}$/.test(first) && groups.every((g) => /^\d{3}$/.test(g));
+};
 
 function parseBool(raw: string): boolean | null | undefined {
   const s = norm(raw);
